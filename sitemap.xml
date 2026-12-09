@@ -1,9 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://freecomputation.org/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://freecomputation.org/</loc></url><url><loc>https://freecomputation.org/centl27/</loc></url><url><loc>https://freecomputation.org/laboratory/</loc></url><url><loc>https://freecomputation.org/research/</loc></url><url><loc>https://freecomputation.org/library/</loc></url><url><loc>https://freecomputation.org/software/</loc></url><url><loc>https://freecomputation.org/manifesto/</loc></url><url><loc>https://freecomputation.org/documentation/</loc></url><url><loc>https://freecomputation.org/archive/</loc></url><url><loc>https://freecomputation.org/archive/foundation.html</loc></url></urlset>
