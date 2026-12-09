@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-only
 function exactExpression(source){
  if(source.length>512)throw Error("Expression exceeds 512 characters.");
  const tokens=source.match(/\d+(?:\.\d+)?|[()+*/-]|\s+|./g)||[];

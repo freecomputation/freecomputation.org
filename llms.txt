@@ -13,4 +13,5 @@ Computation should be free. CENTL27 is the planned next-generation scientific co
 - /manifesto/ — Four Freedoms
 - /archive/ — historical materials
 
-Upstream CENTL26: https://github.com/nightwarelabz/centl (Apache-2.0). New software: AGPL-3.0-or-later.
+CENTL27 source: https://github.com/freecomputation/centl27
+Upstream CENTL26: https://github.com/nightwarelabz/centl (Apache-2.0). New software: AGPL-3.0-only.
