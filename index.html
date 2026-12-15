@@ -2,65 +2,162 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Computation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Computation — Projects of the Free Computation Foundation</title>
 <link rel="canonical" href="https://freecomputation.org/">
-<meta name="color-scheme" content="light">
-<meta name="description" content="Computation should be free: run any computation you choose, on a machine that answers to you, with results you can verify - without rent, permission, or an audience.">
+<meta name="description" content="Investigate an eclipse in Equilibrium, carry an offline library with Coffer, or explore the Free Computation Foundation’s work in mathematics and computing.">
+<meta name="theme-color" content="#101e2e">
+<meta property="og:title" content="Free Computation">
+<meta property="og:description" content="Two instruments recorded the same eclipse. Why do their counts disagree? Try the first investigation in Equilibrium.">
+<meta property="og:image" content="https://freecomputation.org/asterion.webp">
+<meta property="og:url" content="https://freecomputation.org/">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
 <style>
-  body{background:#ffffff;color:#000000;font-family:"Times New Roman",Times,serif;margin:8px;max-width:44em}
-  p{line-height:1.35}
+:root{--ink:#132537;--paper:#f8f6ef;--rule:#cccfc5;--green:#16605a;--gold:#ffda90;--serif:Georgia,'Times New Roman',serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{font:17px/1.55 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{width:min(1240px,89%);margin:auto}
+a{color:inherit;text-underline-offset:.27em;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible{outline:3px solid #dc7536;outline-offset:5px}
+.skip{position:absolute;left:1rem;top:-100px;background:white;padding:10px;z-index:4}
+.skip:focus{top:1rem}
+header .wrap,nav,.brand,.row,.links,.bottom{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header .wrap{min-height:82px}
+.brand{gap:12px;font: bold clamp(22px,2vw,31px) var(--serif);letter-spacing:-.045em;text-decoration:none}
+.brand img{width:42px;height:42px}
+nav{font-size:14px;gap:clamp(20px,3vw,46px)}
+nav a,.links a{text-decoration:none}
+nav a:hover,.links a:hover{text-decoration:underline}
+.hero{position:relative;isolation:isolate;background:#0a1628;color:#fff9ea;border-block:1px solid #283346}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 53%;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071326fa 0%,#09172dec 23%,#0b1324a6 40%,#10182812 72%),linear-gradient(0deg,#050b1b99,transparent 42%)}
+.hero .wrap{padding-block:clamp(74px,7.6vw,130px);min-height:clamp(505px,42vw,690px);display:flex;flex-direction:column;justify-content:center;align-items:start}
+.kicker,.tag,figcaption,.index{font:600 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--green)}
+.kicker{display:flex;gap:12px;align-items:center}
+.kicker:before{content:"";width:32px;border-top:1px solid}
+.hero .kicker{color:var(--gold)}
+h1,h2,h3{font:normal 1em/1.07 var(--serif);letter-spacing:-.04em}
+h1{font-size:clamp(76px,7.9vw,128px);margin:16px 0 24px;line-height:.98}
+.hook{font:normal clamp(22px,2.1vw,33px)/1.22 var(--serif);max-width:30ch;text-wrap:pretty}
+.hero .story{margin:15px 0 30px;font-size:17px;line-height:1.6;color:#eeeef3;max-width:43ch;text-wrap:pretty}
+.invites{display:flex;align-items:center;flex-wrap:wrap;gap:18px 28px}
+.start{background:var(--gold);color:#111f33;display:inline-flex;gap:20px;align-items:center;justify-content:center;font-size:16px;font-weight:650;text-decoration:none;padding:15px 21px;border-radius:3px}
+.start:after{content:"";position:absolute;inset:0}
+.start:hover{background:#ffe9bc}
+.start span{font-size:23px;line-height:1}
+.tour{position:relative;font-size:15px;padding:10px 0}
+.tour:hover{color:var(--gold)}
+figcaption{position:absolute;bottom:22px;right:5.5%;font-size:10px;color:white;text-shadow:0 1px 5px black;pointer-events:none}
+#projects{padding-block:78px 100px}
+.row{align-items:end;gap:25px;flex-wrap:wrap;margin-bottom:38px}
+h2{font-size:clamp(43px,4.4vw,70px);margin-top:13px}
+.row>p{max-width:44ch;font-size:16px;color:#445564}
+.directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 38px}
+.project{display:flex;flex-direction:column;align-items:start;position:relative;border-top:1px solid #8d9c9a;padding:28px 0 36px;text-decoration:none}
+.project:hover{border-color:var(--green)}
+.project:hover h3{text-decoration:underline;text-decoration-thickness:1px;color:var(--green)}
+.project svg{width:80px;height:60px;fill:none;stroke:var(--green);stroke-width:1.4;margin-bottom:22px}
+.project .tag{font-size:11px;letter-spacing:.09em}
+h3{font-size:clamp(31px,2.6vw,43px);margin:7px 0 14px}
+.project p{font-size:16px;line-height:1.6;color:#435261;margin-bottom:20px;max-width:42ch}
+.more{margin-top:auto;font-weight:600;font-size:14px;color:var(--green)}
+.more:after{content:" →";margin-left:5px}
+.project:hover .more:after{margin-left:9px}
+.links{padding-top:26px;border-top:1px solid var(--rule);flex-wrap:wrap;font-size:15px;gap:18px;color:var(--green)}
+.links a:last-child{font-weight:650}
+#foundation{background:#112638;color:#fff8e7;padding:80px 0}
+#foundation .wrap{display:grid;grid-template-columns:1fr 1fr;gap:9%}
+#foundation .kicker{color:var(--gold)}
+#foundation p:not(.kicker){color:#d0dbe1;margin:24px 0;max-width:49ch}
+#foundation h3{font-size:30px;margin:0 0 22px}
+ol{padding:0;list-style:none;counter-reset:freedom -1;margin:0}
+li{padding:16px 0 16px 47px;position:relative;border-top:1px solid #456070;color:#d5e0e5;font-size:15px;counter-increment:freedom}
+li:before{content:counter(freedom,decimal-leading-zero);position:absolute;left:0;top:17px;font:15px var(--mono);color:var(--gold)}
+li b{color:#fff8e7;display:block;margin-bottom:3px;font-weight:600;font-size:17px}
+.bottom{padding-block:28px;flex-wrap:wrap;font-size:14px}
+.bottom a{color:var(--green)}
+@media(max-width:970px){.directory{grid-template-columns:repeat(2,minmax(0,1fr))}.hero:before{background:linear-gradient(90deg,#071326fa,#09162abe 46%,#0812251a)}.row>p{max-width:65ch}.hero img{object-position:66% center}#foundation .wrap{grid-template-columns:1fr;gap:35px}}
+@media(max-width:700px){
+.wrap{width:89%}header .wrap{min-height:70px;gap:12px}.brand{font-size:21px;gap:8px}.brand img{width:32px;height:32px}
+nav{font-size:14px;gap:14px}nav a:last-child{display:none}
+.hero img{height:clamp(295px,70vw,380px);object-position:65% 38%}
+.hero:before{background:linear-gradient(0deg,#0a1628 0%,#0a1628 6%,transparent 66%);height:clamp(297px,71vw,385px)}
+.hero .wrap{padding:clamp(213px,51vw,288px) 0 38px;min-height:0}
+h1{font-size:clamp(51px,13.6vw,85px);margin:10px 0 20px}
+.hero .story{font-size:16px;margin:12px 0 20px}.hero .kicker{font-size:10px;text-shadow:0 1px 5px #000}
+.hook{font-size:clamp(19px,5.7vw,24px)}.invites{gap:10px 20px}.start{font-size:15px;padding:14px 16px;gap:14px}
+.tour{font-size:14px}.directory{grid-template-columns:1fr}.project{padding:23px 0 28px}.project svg{position:absolute;right:0;top:24px;width:53px;height:40px}
+.project h3{margin-right:50px}.project p{max-width:none}.project .tag{max-width:80%}
+#projects,#foundation{padding-block:50px}.row{gap:14px;margin-bottom:24px}figcaption{display:none}.bottom{gap:12px}}
+@media(max-width:440px){nav a:nth-child(2){display:none}.invites{align-items:start;flex-direction:column}.links{align-items:start;flex-direction:column}}
 </style>
 </head>
 <body>
-
-<h1>Free Computation</h1>
-
-<p>Computation should be free. Run any computation you choose, on a machine that answers to you, with results you can verify - without rent, permission, or an audience.</p>
-
-<p>Our test is simple: pull the network cable. If it stops working, it was never yours.</p>
-
-<p>The Free Computation Foundation exists to do this work and to be judged by it: software that exists, results that check out, knowledge anyone can use. It is not a political movement: no culture-war positions, no feuds, no provocations for an audience. We would rather build than argue.</p>
-
-<h2>The Four Freedoms of Computation</h2>
-
-<p>- Freedom 0 - Compute without permission: run any computation, for any purpose; no account, activation, or authority.</p>
-
-<p>- Freedom 1 - Compute on your own machine: locally, offline, on hardware that answers to you from the firmware up.</p>
-
-<p>- Freedom 2 - Verify what was computed: reproduce results exactly; exact results, approximations, and conjectures are always labelled as which they are. Certainty is never manufactured.</p>
-
-<p>- Freedom 3 - Share the computation: publish programs, data, and results for anyone to run and check; a computation's output belongs to the one who computed it, without obligation.</p>
-
-<h2>The system</h2>
-
-<p>We are building a system on these principles, and its name is <a href="https://github.com/freecomputation/idem">idem</a> - Latin for "the same", because that is its acceptance test: apply the system to itself and the result is bit for bit the same, or it is not ours. idem is not shipped complete. A small, sealed, readable seed carries a grower, and the system grows the rest of itself on the machine, from material aboard, every grown structure carrying a receipt for what it was made from. Software and knowledge arrive as editions - signed capsules, accepted only when they reproduce exactly - never as updates pushed by anyone. Networking is included and nothing depends on it: the system works fully at zero connectivity, indefinitely. Intelligence is baked in from the ground up, and authority flows one way, down from the person who owns the machine: the system advises, warns once with its reasons, and then does what it is told. The bedrock underneath is FreeBSD.</p>
-
-<p>Its browser is <a href="https://github.com/freecomputation/umiak">Umiak</a>, and it stands alone first: it runs on the systems people already have and works fully with no connection at all. Aboard it, on its Shelf, ride Wikipedia, books, and documentation in ZIM and EPUB, and maps in PMTiles - the whole household in one open boat. When a connection appears, Umiak fetches, verifies, resumes interrupted downloads, and shelves the result. Nothing aboard requires an account, and nothing phones home.</p>
-
-<p>The first parts of the system exist, and anyone can check them. The grower builds only from hash-pinned inputs, refuses tampered ones, and regrows itself bit for bit. The broker is the power structure as a machine: intelligence proposes, routine acts proceed, anything consequential draws a signed warning first and runs only on the owner's own confirmation. The runner executes grown code in a sandbox with a fuel meter and no ambient authority - no files, no network, no clock unless the owner grants them. Editions are accepted by reproduction under a hash-chained log that an independent witness can co-sign.</p>
-
-<p>A third project has begun on the same principles: <a href="https://github.com/freecomputation/siuti">Siuti</a>, an ear for the radio spectrum - a passive listening post for one inexpensive receiver, offline-first, its decoders and reference data carried as editions.</p>
-
-<h2>Programs</h2>
-
-<p>- Own Your Machine: libre boot firmware and hardware that takes its owner's instructions.</p>
-
-<p>- Offline Is a Right: offline-first tools with full capability and no network, account, or vendor.</p>
-
-<p>- Exact or Labelled: exact arithmetic, reproducible builds, differential proof as everyday practice.</p>
-
-<p>- Output Is Yours: formats and terms that attach no obligations to a computation's output.</p>
-
-<p>- Open Proof: public research with artifacts anyone can check; a census is not a verification record.</p>
-
-<p>- Compute for Everyone: good maths should be free - tools and teaching with no money, permission, or connection required.</p>
-
-<h2>Support</h2>
-
-<p>There is no membership tier, tip jar, or sponsor scheme. The Foundation is sustained by work: running the tools, checking the proofs, contributing computation, code, and counterexamples.</p>
-
-<p>Everything is built in the open, at <a href="https://github.com/freecomputation">github.com/freecomputation</a>.</p>
-
+<a class="skip" href="#projects">Skip to projects</a>
+<header><div class="wrap">
+<a href="/" class="brand"><img src="mark.svg" width="42" height="42" alt="">Free Computation</a>
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#foundation">Foundation</a><a href="https://github.com/freecomputation">GitHub →</a></nav>
+</div></header>
+<main>
+<figure class="hero">
+<img src="asterion.webp" fetchpriority="high" alt="Two scholars overlook the domes and observatory of Asterion under a ringed planet.">
+<div class="wrap">
+<p class="kicker">An academic RPG &nbsp; / &nbsp; Free preview</p>
+<h1>Equilibrium</h1>
+<p class="hook">One eclipse. Two instruments.<br>Can both be right?</p>
+<p class="story">The telescope counted two dark intervals. The recorder counted six. Adjust the scale yourself, then decide what the evidence can prove.</p>
+<div class="invites"><a class="start" href="https://equilibrium.freecomputation.org/#observatory">Try the eclipse puzzle <span aria-hidden="true">→</span></a>
+<a class="tour" href="https://equilibrium.freecomputation.org/">Explore the university</a></div>
+</div>
+<figcaption>Asterion &nbsp; / &nbsp; Imperial Academy of Sciences</figcaption>
+</figure>
+<section id="projects" class="wrap" aria-labelledby="directoryTitle">
+<div class="row"><div><p class="kicker">Free Computation Foundation</p><h2 id="directoryTitle">Project directory</h2></div>
+<p>Explore a university, take a library offline, or inspect how a computer builds its own software. Each project below opens the app or its repository.</p></div>
+<div class="directory">
+<a class="project" href="https://equilibrium.freecomputation.org/">
+<svg viewBox="0 0 80 60" aria-hidden="true"><circle cx="40" cy="30" r="24"/><ellipse cx="40" cy="30" rx="37" ry="11" transform="rotate(-28 40 30)"/><path d="M40 9v42M19 30h42M35 25l5-12 5 12 10 5-10 5-5 12-5-12-10-5Z"/></svg>
+<span class="tag">Education / Play in browser</span><h3>Equilibrium</h3><p>Choose a portrait, enroll at one of five institutions and investigate the Meridian Archive. Study at your own pace. Your journal stays in your browser.</p><span class="more">Enter without an account</span></a>
+<a class="project" href="https://github.com/freecomputation/coffer">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M40 15Q22 4 6 10v37q16-6 34 5 18-11 34-5V10q-16-6-34 5v37M14 17q10-3 19 2M14 25q10-3 19 2M14 33q10-3 19 2M48 21l18-4v16l-18 4zM48 37l7-11 6 3 5-12"/></svg>
+<span class="tag">Offline library</span><h3>Coffer</h3><p>Keep books, maps, documentation and Wikipedia on your own machine. Coffer’s Shelf lets you browse what you’ve collected when the connection drops.</p><span class="more">Explore Coffer</span></a>
+<a class="project" href="https://github.com/freecomputation/centl27">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M4 30h72M40 3v54M10 43h60M10 17h60M24 6v48M56 6v48" opacity=".3"/><path d="M3 44C26 44 27 4 40 4S54 44 77 44M4 8Q40 100 76 8"/><circle cx="40" cy="4" r="2"/></svg>
+<span class="tag">Scientific computing</span><h3>CENTL27</h3><p>Follow the development of a mathematics, physics and chemistry environment built around exact calculations. Start with the engineering charter.</p><span class="more">Read the project</span></a>
+<a class="project" href="https://github.com/freecomputation/netbsd-cs">
+<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="6" y="5" width="68" height="42" rx="3"/><path d="M6 13h68M16 22l8 6-8 6m14 0h15M35 47v7h10v-7M23 54h34M10 9h3m3 0h3"/></svg>
+<span class="tag">Operating systems</span><h3>NetBSD-CS</h3><p>Set up a UNIX workstation for studying computation. Explore the desktop, programming tools and build instructions for this NetBSD distribution.</p><span class="more">See the workstation</span></a>
+<a class="project" href="https://github.com/freecomputation/fixity">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M40 3l29 15v25L40 57 11 43V18zM11 18l29 14 29-14M40 32v25M26 10l29 15v25M54 10L26 25v25M11 30l29 14 29-14"/></svg>
+<span class="tag">Reproducible systems</span><h3>Fixity</h3><p>What would it take to rebuild a system from a small seed and get the same bits twice? Trace each generated component back to its inputs.</p><span class="more">Inspect the system</span></a>
+<a class="project" href="https://github.com/freecomputation/passband">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M4 30h72M4 30q6-12 12 0t12 0q6-54 12 0t12 0q6-24 12 0t12 0M4 8h72M4 52h72"/><path d="M8 48v-5m8 5V38m8 10v-4m36 4v-7m8 7V36" opacity=".5"/></svg>
+<span class="tag">Radio / Observation</span><h3>Passband</h3><p>Explore the radio spectrum with a single receiver. Follow the path from a signal to a local record you can search later.</p><span class="more">Browse Passband</span></a>
+<a class="project" href="https://github.com/freecomputation/palimpsest">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M12 19h47v35H12zM18 19v-7h47v35h-6M24 12V5h47v35h-6M21 28h29M21 36h29M21 44h16"/></svg>
+<span class="tag">Research / Design</span><h3>Palimpsest</h3><p>Imagine an entire computing environment made of editable text. Read the design for a system that keeps the history behind every change.</p><span class="more">Read the design</span></a>
+<a class="project" href="https://github.com/freecomputation/quine">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M23 5C2 14 2 46 23 55M57 5c21 9 21 41 0 50M33 15c-12 7-12 23 0 30M47 15c12 7 12 23 0 30M34 30h12M40 24v12"/></svg>
+<span class="tag">Programming languages</span><h3>Quine</h3><p>How can a language interpret its own source? Examine a Lisp evaluator written in the language it evaluates.</p><span class="more">Explore the evaluator</span></a>
+<a class="project" href="https://github.com/freecomputation/propagule">
+<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M4 8h24v18H4zM52 34h24v18H52zM16 26v17h28m-7-7 7 7-7 7M64 34V17H36m7-7-7 7 7 7"/></svg>
+<span class="tag">Portable computing</span><h3>Propagule</h3><p>Follow a computing kit from one machine to another. See how the project checks whether a transported program produces the same result.</p><span class="more">Follow the experiment</span></a>
+</div>
+<div class="links"><a href="#foundation">What connects these projects? ↓</a><a href="https://github.com/freecomputation?tab=repositories">Browse all public repositories →</a></div>
+</section>
+<section id="foundation" aria-labelledby="mission"><div class="wrap">
+<div><p class="kicker">The Foundation</p><h2 id="mission">Computation should be free.</h2>
+<p>The Free Computation Foundation builds software and learning experiences that give people more control over their work. Our starting test is simple. Pull the network cable. What can you still read, run and verify?</p>
+<p>Each project takes up a different part of that question. Coffer keeps a library on your machine. Fixity asks you to check a build. Equilibrium gives you a place to practice weighing evidence.</p>
+<a href="https://github.com/freecomputation">Find a project and contribute →</a></div>
+<div><h3>The Four Freedoms of Computation</h3>
+<ol start="0"><li><b>Choose what to compute</b>Run a calculation without asking a provider for permission.</li>
+<li><b>Use your own machine</b>Keep essential tools and knowledge available offline.</li>
+<li><b>Check the result</b>Reproduce a calculation and distinguish an exact answer from an estimate or a conjecture.</li>
+<li><b>Share your work</b>Publish your methods, data and results so someone else can check them.</li></ol></div>
+</div></section>
+</main>
+<footer class="wrap bottom"><span>Free Computation Foundation</span><a href="#projects">Project directory ↑</a><a href="https://creativecommons.org/licenses/by/4.0/">Site text · CC BY 4.0</a></footer>
 </body>
 </html>
