@@ -33,9 +33,3 @@ Our workstation project brings together the Window Maker desktop, programming la
 Our independent port of the OpenAI Codex CLI builds on NetBSD 11.1/amd64 with the native Rust toolchain. It produces an installable package and a standalone archive. This experimental port has no command sandbox. Test it as a regular user in a disposable virtual machine.
 
 [codex-netbsd source](https://github.com/freecomputation/codex-netbsd) · [Usage guide](https://github.com/freecomputation/codex-netbsd/blob/main/USAGE.md)
-
-## Trinity
-
-Trinity runs beneath the MATE desktop on Trisquel GNU/Linux. A local coordinator records system activity and explains when optional work should wait. In a separate experiment, we converted a running Trisquel virtual machine into a Trinity workstation and checked that its existing packages and a test file survived a cold boot.
-
-[Trinity source](https://github.com/freecomputation/trinity) · [workstation-installer and trial notes](https://github.com/freecomputation/workstation-installer)
