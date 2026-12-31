@@ -1,4 +1,4 @@
-# Free Computation Foundation
+# Free Computation
 
 Recent work on operating systems and device drivers.
 
