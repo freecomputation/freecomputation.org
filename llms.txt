@@ -2,21 +2,29 @@
 
 [Project directory](https://freecomputation.org/#projects) and [Four Freedoms of Computation](https://freecomputation.org/#foundation).
 
-The Foundation works on independent computing, reproducible results and free education. The directory includes applications, software in development and research designs.
+## Operating systems and hardware
 
-## Education
+- [FCBSD](https://github.com/freecomputation/fcbsd) is our NetBSD-derived operating system for amd64 computers. We are building a workstation that includes the tools needed to rebuild it. The repository documents the NetBSD 11.1 baseline and a virtual machine installer. A physical installer and a complete Window Maker desktop are still in development.
+- [mt7921u](https://github.com/freecomputation/mt7921u) is an experimental NetBSD USB Wi-Fi driver for the NETGEAR Nighthawk A8000. On the test machine, build 9 reconnected after a reboot. The repository records the hardware, kernel changes and test procedure.
+- [NetBSD-CS](https://github.com/freecomputation/netbsd-cs) brings programming languages, mathematics tools and a Window Maker desktop together on NetBSD for the study of computer science.
+- [Trinity](https://github.com/freecomputation/trinity) runs under the MATE desktop on Trisquel GNU/Linux. It records local system activity and explains when optional work should wait. The separate [workstation installer](https://github.com/freecomputation/workstation-installer) documents experiments with converting an existing Trisquel installation inside a virtual machine.
 
-- [Equilibrium](https://equilibrium.freecomputation.org/) is a free public preview of a science-fiction academic role-playing game. No account is required. Practice progress is local to the browser and carries no academic credit.
-- [Guest eclipse puzzle](https://equilibrium.freecomputation.org/#observatory) opens an interactive comparison of two instruments before creating a scholar.
+## Mathematics and education
 
-## Software and research
+- [CENTL27](https://github.com/freecomputation/centl27) is a scientific computing environment in development. Its design gives exact expressions priority so a calculation can retain a fraction such as 1/3 until a decimal approximation is useful.
+- [Math Studio](https://github.com/freecomputation/mathstudio) is a school you explore on foot in a pixel-art game. Its twelve lessons include 84 practice problems. The repository also contains instructions for running the game locally.
+- [Veymont](https://github.com/freecomputation/veymont.io) is a free school for the study of the King James Bible. The public repository preserves an editable edition of the school and instructions for maintaining an independent copy.
 
-- [Coffer](https://github.com/freecomputation/coffer) is an offline library and browser.
-- [CENTL27](https://github.com/freecomputation/centl27) is a scientific computing environment in development.
-- [NetBSD-CS](https://github.com/freecomputation/netbsd-cs) is a UNIX workstation for computer science.
-- [Fixity](https://github.com/freecomputation/fixity) explores reproducible systems.
-- [Passband](https://github.com/freecomputation/passband) is a local radio observation project.
-- [Palimpsest](https://github.com/freecomputation/palimpsest) describes a text-based computing environment.
-- [Quine](https://github.com/freecomputation/quine) explores self-interpretation in Lisp.
-- [Propagule](https://github.com/freecomputation/propagule) studies portable computation.
-- [All public repositories](https://github.com/freecomputation?tab=repositories)
+## Offline libraries and radio
+
+- [Coffer](https://github.com/freecomputation/coffer) is a browser for use without a reliable Internet connection. Its library holds books, documentation, maps and ZIM archives, including offline editions of Wikipedia.
+- [Passband](https://github.com/freecomputation/passband) uses a radio receiver to collect local observations. It decodes signals into events and keeps a record that can be searched on the receiving computer.
+
+## Experimental systems
+
+- [Palimpsest](https://github.com/freecomputation/palimpsest) explores a computing environment built from editable text. Each revision preserves the earlier work. Its companion project [Quine](https://github.com/freecomputation/quine) studies a Lisp evaluator that can read and evaluate its own source.
+- [Fixity](https://github.com/freecomputation/fixity) investigates how a machine can build software from materials already on hand and record exactly what went into each result. [Propagule](https://github.com/freecomputation/propagule) explores how to carry the same working materials to another machine and repeat the work there.
+
+## Online demonstration
+
+- [Equilibrium](https://equilibrium.freecomputation.org/) is an educational role-playing game. In the [guest eclipse exercise](https://equilibrium.freecomputation.org/#observatory), you compare observations and decide what the evidence supports. You can try it without an account.
