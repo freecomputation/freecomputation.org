@@ -12,7 +12,7 @@ The current installer runs in a virtual machine. Type install to use the disk la
 
 ## lc — Linux Communicator
 
-[Design notes](https://github.com/freecomputation/fcbsd/tree/main/lc). Planned bridge for launching terminal programs in a Linux guest from FCBSD and returning output, errors and exit status.
+[Linux Communicator](https://github.com/freecomputation/fcbsd/tree/main/lc) is a planned command-line tool for running Linux applications from BSD systems through a Linux guest. The first targets are FCBSD and NetBSD-CS.
 
 ## USB Wi-Fi driver
 

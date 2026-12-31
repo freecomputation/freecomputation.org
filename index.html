@@ -30,8 +30,9 @@ footer { font-size: .9em; }
 <p>The current installer runs in a virtual machine. Type <code>install</code> to use the disk label <code>fcbsd</code> and the account <code>freecomputation</code>. Type <code>install --custom</code> to choose your own names.</p>
 <p><a href="https://github.com/freecomputation/fcbsd">FCBSD source</a> &middot; <a href="https://github.com/freecomputation/fcbsd/tree/main/installer">Installation notes</a></p>
 <h2>lc &mdash; Linux Communicator</h2>
-<p>We plan to let you run Linux programs from an FCBSD terminal. With a command such as <code>lc run wc -l</code>, FCBSD would send the input to a Linux guest and return the line count to your terminal. Our first goal is to carry standard input, output, error messages and the program’s exit status between the two systems.</p>
-<p><a href="https://github.com/freecomputation/fcbsd/tree/main/lc">lc design notes</a> (planned)</p>
+<p>Linux Communicator is a planned command-line tool for running Linux applications from BSD systems. The first targets are FCBSD and NetBSD-CS.</p>
+<p>For example, <code>lc run wc -l</code> would send text from your BSD terminal to a Linux guest, where <code>wc</code> counts the lines. The result would appear in the same terminal, so you could use it in a shell script or pipeline.</p>
+<p><a href="https://github.com/freecomputation/fcbsd/tree/main/lc">lc design notes</a></p>
 <h2>USB Wi-Fi driver</h2>
 <p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.</p>
 <p><a href="https://github.com/freecomputation/mt7921u">mt7921u source and test notes</a></p>
