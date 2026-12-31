@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Computation Foundation</title>
-<meta name="description" content="Source code and notes on FCBSD, NetBSD drivers, scientific computing, offline libraries and other Free Computation Foundation projects.">
+<meta name="description" content="Recent work on FCBSD, NetBSD device drivers and Trinity. Project notes and source code from the Free Computation Foundation.">
 <link rel="canonical" href="https://freecomputation.org/">
 <style>
 body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; }
@@ -15,7 +15,6 @@ h1 { font-size: 1.9em; margin-bottom: .35em; }
 h2 { font-size: 1.3em; margin: 1.35em 0 .45em; }
 p { margin: .7em 0; }
 hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
-li { margin: .35em 0; }
 footer { font-size: .9em; }
 @media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
 </style>
@@ -23,45 +22,24 @@ footer { font-size: .9em; }
 <body>
 <header>
 <h1>Free Computation Foundation</h1>
-<p>We develop software that people can run, study and change on their own computers. A question guides much of our work. If you disconnect the network, what can you still read, compute and verify?</p>
-<p><a href="#projects">Project sources</a> &middot; <a href="#foundation">Four Freedoms</a> &middot; <a href="https://github.com/freecomputation?tab=repositories">All public repositories</a></p>
+<p>Recent work on operating systems and device drivers.</p>
 </header>
-<hr>
 <main id="projects">
-<p>Each linked project name below opens its source repository.</p>
-<h2>Operating systems and hardware</h2>
-<p><strong><a href="https://github.com/freecomputation/fcbsd">FCBSD</a></strong> is our NetBSD-derived operating system for amd64 computers. We are building a workstation that includes the tools needed to rebuild it. The repository documents the NetBSD 11.1 baseline and a virtual machine installer. A physical installer and a complete Window Maker desktop are still in development.</p>
-<p><strong><a href="https://github.com/freecomputation/mt7921u">mt7921u</a></strong> is an experimental NetBSD USB Wi-Fi driver for the NETGEAR Nighthawk A8000. On the test machine, build 9 reconnected after a reboot. The repository records the hardware, kernel changes and test procedure.</p>
-<p><strong><a href="https://github.com/freecomputation/netbsd-cs">NetBSD-CS</a></strong> brings programming languages, mathematics tools and a Window Maker desktop together on NetBSD for the study of computer science.</p>
-<p><strong><a href="https://github.com/freecomputation/trinity">Trinity</a></strong> runs under the MATE desktop on Trisquel GNU/Linux. It records local system activity and explains when optional work should wait. The separate <a href="https://github.com/freecomputation/workstation-installer">workstation installer</a> documents experiments with converting an existing Trisquel installation inside a virtual machine.</p>
-
-<h2>Mathematics and education</h2>
-<p><strong><a href="https://github.com/freecomputation/centl27">CENTL27</a></strong> is a scientific computing environment in development. Its design gives exact expressions priority so a calculation can retain a fraction such as 1/3 until a decimal approximation is useful.</p>
-<p><strong><a href="https://github.com/freecomputation/mathstudio">Math Studio</a></strong> is a school you explore on foot in a pixel-art game. Its twelve lessons include 84 practice problems. The repository also contains instructions for running the game locally.</p>
-<p><strong><a href="https://github.com/freecomputation/veymont.io">Veymont</a></strong> is a free school for the study of the King James Bible. The public repository preserves an editable edition of the school and instructions for maintaining an independent copy.</p>
-
-<h2>Offline libraries and radio</h2>
-<p><strong><a href="https://github.com/freecomputation/coffer">Coffer</a></strong> is a browser for use without a reliable Internet connection. Its library holds books, documentation, maps and ZIM archives, including offline editions of Wikipedia.</p>
-<p><strong><a href="https://github.com/freecomputation/passband">Passband</a></strong> uses a radio receiver to collect local observations. It decodes signals into events and keeps a record that can be searched on the receiving computer.</p>
-
-<h2>Experimental systems</h2>
-<p><strong><a href="https://github.com/freecomputation/palimpsest">Palimpsest</a></strong> explores a computing environment built from editable text. Each revision preserves the earlier work. Its companion project <a href="https://github.com/freecomputation/quine">Quine</a> studies a Lisp evaluator that can read and evaluate its own source.</p>
-<p><strong><a href="https://github.com/freecomputation/fixity">Fixity</a></strong> investigates how a machine can build software from materials already on hand and record exactly what went into each result. <a href="https://github.com/freecomputation/propagule">Propagule</a> explores how to carry the same working materials to another machine and repeat the work there.</p>
-
-<h2>Online demonstration</h2>
-<p><a href="https://equilibrium.freecomputation.org/">Equilibrium</a> is an educational role-playing game. In the <a href="https://equilibrium.freecomputation.org/#observatory">guest eclipse exercise</a>, you compare observations and decide what the evidence supports. You can try it without an account.</p>
-<hr>
-<section id="foundation">
-<h2 id="mission">The Four Freedoms of Computation</h2>
-<ol start="0">
-<li><strong>Choose what to compute.</strong> Run a calculation without asking a provider for permission.</li>
-<li><strong>Use your own machine.</strong> Keep essential tools and knowledge available offline.</li>
-<li><strong>Check the result.</strong> Reproduce a calculation and distinguish an exact answer from an estimate or a conjecture.</li>
-<li><strong>Share your work.</strong> Publish your methods, data and results so someone else can check them.</li>
-</ol>
-</section>
+<h2>FCBSD</h2>
+<p>FCBSD is a workstation operating system based on NetBSD 11.1 for amd64 computers. We keep an unmodified NetBSD build alongside our own so we can test each change against the same system.</p>
+<p>The current installer runs in a virtual machine. Type <code>install</code> to use the disk label <code>fcbsd</code> and the account <code>freecomputation</code>. Type <code>install --custom</code> to choose your own names.</p>
+<p><a href="https://github.com/freecomputation/fcbsd">FCBSD source</a> &middot; <a href="https://github.com/freecomputation/fcbsd/tree/main/installer">Installation notes</a></p>
+<h2>NetBSD USB Wi-Fi driver</h2>
+<p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our NetBSD test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.</p>
+<p><a href="https://github.com/freecomputation/mt7921u">mt7921u source and test notes</a></p>
+<h2>NetBSD-CS</h2>
+<p>NetBSD-CS brings together a Window Maker desktop, programming languages and mathematics tools for studying computer science on NetBSD. The repository documents the workstation setup and our changes to Window Maker.</p>
+<p><a href="https://github.com/freecomputation/netbsd-cs">NetBSD-CS source</a></p>
+<h2>Trinity</h2>
+<p>Trinity runs beneath the MATE desktop on Trisquel GNU/Linux. A local coordinator records system activity and explains when optional work should wait. In a separate experiment, we converted a running Trisquel virtual machine into a Trinity workstation and checked that its existing packages and a test file survived a cold boot.</p>
+<p><a href="https://github.com/freecomputation/trinity">Trinity source</a> &middot; <a href="https://github.com/freecomputation/workstation-installer">Workstation installer and trial notes</a></p>
 </main>
 <hr>
-<footer><a href="https://github.com/freecomputation/freecomputation.org">Source for this page</a> &middot; Site text under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each project has its own license.</footer>
+<footer>Free Computation Foundation &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (site text)</footer>
 </body>
 </html>
