@@ -4,23 +4,23 @@ Recent work on operating systems and device drivers.
 
 ## FCBSD
 
-FCBSD is a workstation operating system based on NetBSD 11.1 for amd64 computers. We keep an unmodified NetBSD build alongside our own so we can test each change against the same system.
+FCBSD is a workstation operating system for amd64 computers. Our first hardware target is the ThinkPad X200 running Libreboot. We test in a virtual machine while we work toward a physical installation.
 
 The current installer runs in a virtual machine. Type install to use the disk label fcbsd and the account freecomputation. Type install --custom to choose your own names.
 
 [FCBSD source](https://github.com/freecomputation/fcbsd) · [Installation notes](https://github.com/freecomputation/fcbsd/tree/main/installer)
 
-## NetBSD USB Wi-Fi driver
+## USB Wi-Fi driver
 
-We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our NetBSD test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.
+We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.
 
 [mt7921u source and test notes](https://github.com/freecomputation/mt7921u)
 
-## NetBSD-CS
+## Computer science workstation
 
-NetBSD-CS brings together a Window Maker desktop, programming languages and mathematics tools for studying computer science on NetBSD. The repository documents the workstation setup and our changes to Window Maker.
+Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.
 
-[NetBSD-CS source](https://github.com/freecomputation/netbsd-cs)
+[Workstation source](https://github.com/freecomputation/netbsd-cs)
 
 ## Trinity
 

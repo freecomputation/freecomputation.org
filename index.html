@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Computation Foundation</title>
-<meta name="description" content="Recent work on FCBSD, NetBSD device drivers and Trinity. Project notes and source code from the Free Computation Foundation.">
+<meta name="description" content="Recent work on FCBSD, USB Wi-Fi and Trinity. Project notes and source code from the Free Computation Foundation.">
 <link rel="canonical" href="https://freecomputation.org/">
 <style>
 body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; }
@@ -26,15 +26,15 @@ footer { font-size: .9em; }
 </header>
 <main id="projects">
 <h2>FCBSD</h2>
-<p>FCBSD is a workstation operating system based on NetBSD 11.1 for amd64 computers. We keep an unmodified NetBSD build alongside our own so we can test each change against the same system.</p>
+<p>FCBSD is a workstation operating system for amd64 computers. Our first hardware target is the ThinkPad X200 running Libreboot. We test in a virtual machine while we work toward a physical installation.</p>
 <p>The current installer runs in a virtual machine. Type <code>install</code> to use the disk label <code>fcbsd</code> and the account <code>freecomputation</code>. Type <code>install --custom</code> to choose your own names.</p>
 <p><a href="https://github.com/freecomputation/fcbsd">FCBSD source</a> &middot; <a href="https://github.com/freecomputation/fcbsd/tree/main/installer">Installation notes</a></p>
-<h2>NetBSD USB Wi-Fi driver</h2>
-<p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our NetBSD test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.</p>
+<h2>USB Wi-Fi driver</h2>
+<p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.</p>
 <p><a href="https://github.com/freecomputation/mt7921u">mt7921u source and test notes</a></p>
-<h2>NetBSD-CS</h2>
-<p>NetBSD-CS brings together a Window Maker desktop, programming languages and mathematics tools for studying computer science on NetBSD. The repository documents the workstation setup and our changes to Window Maker.</p>
-<p><a href="https://github.com/freecomputation/netbsd-cs">NetBSD-CS source</a></p>
+<h2>Computer science workstation</h2>
+<p>Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.</p>
+<p><a href="https://github.com/freecomputation/netbsd-cs">Workstation source</a></p>
 <h2>Trinity</h2>
 <p>Trinity runs beneath the MATE desktop on Trisquel GNU/Linux. A local coordinator records system activity and explains when optional work should wait. In a separate experiment, we converted a running Trisquel virtual machine into a Trinity workstation and checked that its existing packages and a test file survived a cold boot.</p>
 <p><a href="https://github.com/freecomputation/trinity">Trinity source</a> &middot; <a href="https://github.com/freecomputation/workstation-installer">Workstation installer and trial notes</a></p>
