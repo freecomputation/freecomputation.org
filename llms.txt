@@ -1,6 +1,6 @@
 # Free Computation
 
-Recent work on operating systems and device drivers.
+Recent work on operating systems, device drivers and development tools.
 
 ## FCBSD
 
@@ -14,7 +14,7 @@ The current installer runs in a virtual machine. Type install to use the disk la
 
 Project repository — [freecomputation/lc](https://github.com/freecomputation/lc)
 
-[Linux Communicator](https://github.com/freecomputation/lc) is a planned command-line tool for running Linux applications from BSD systems through a Linux guest.
+Linux Communicator is an experimental tool for running Linux commands from BSD systems. The first version supports cat, echo, uname and wc through a running Linux guest.
 
 ## mt7921u — USB Wi-Fi driver
 
@@ -27,6 +27,12 @@ We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nightha
 Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.
 
 [NetBSD-CS source](https://github.com/freecomputation/netbsd-cs)
+
+## Codex CLI for NetBSD
+
+Our independent port of the OpenAI Codex CLI builds on NetBSD 11.1/amd64 with the native Rust toolchain. It produces an installable package and a standalone archive. This experimental port has no command sandbox. Test it as a regular user in a disposable virtual machine.
+
+[codex-netbsd source](https://github.com/freecomputation/codex-netbsd) · [Usage guide](https://github.com/freecomputation/codex-netbsd/blob/main/USAGE.md)
 
 ## Trinity
 

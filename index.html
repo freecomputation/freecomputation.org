@@ -22,7 +22,7 @@ footer { font-size: .9em; }
 <body>
 <header>
 <h1>Free Computation</h1>
-<p>Recent work on operating systems and device drivers.</p>
+<p>Recent work on operating systems, device drivers and development tools.</p>
 </header>
 <main id="projects">
 <h2>FCBSD</h2>
@@ -30,8 +30,8 @@ footer { font-size: .9em; }
 <p>The current installer runs in a virtual machine. Type <code>install</code> to use the disk label <code>fcbsd</code> and the account <code>freecomputation</code>. Type <code>install --custom</code> to choose your own names.</p>
 <p><a href="https://github.com/freecomputation/fcbsd">FCBSD source</a> &middot; <a href="https://github.com/freecomputation/fcbsd/tree/main/installer">Installation notes</a></p>
 <h2>lc &mdash; Linux Communicator</h2>
-<p>Linux Communicator is a planned command-line tool for running Linux applications from BSD systems.</p>
-<p>For example, <code>lc run wc -l</code> would send text from your BSD terminal to a Linux guest, where <code>wc</code> counts the lines. The result would appear in the same terminal, so you could use it in a shell script or pipeline.</p>
+<p>Linux Communicator is an experimental tool for running Linux commands from BSD systems. The first version supports cat, echo, uname and wc through a running Linux guest.</p>
+<p>For example, <code>lc run wc -l</code> sends text to the guest and prints the line count in your BSD terminal.</p>
 <p><a href="https://github.com/freecomputation/lc">Linux Communicator repository</a></p>
 <h2>mt7921u &mdash; USB Wi-Fi driver</h2>
 <p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.</p>
@@ -39,6 +39,10 @@ footer { font-size: .9em; }
 <h2>NetBSD-CS &mdash; Computer science workstation</h2>
 <p>Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.</p>
 <p><a href="https://github.com/freecomputation/netbsd-cs">NetBSD-CS source</a></p>
+<h2>Codex CLI for NetBSD</h2>
+<p>Our independent port of the OpenAI Codex CLI builds on NetBSD 11.1/amd64 with the native Rust toolchain. It produces an installable package and a standalone archive.</p>
+<p>This experimental port has no command sandbox. Test it as a regular user in a disposable virtual machine.</p>
+<p><a href="https://github.com/freecomputation/codex-netbsd">codex-netbsd source</a> &middot; <a href="https://github.com/freecomputation/codex-netbsd/blob/main/USAGE.md">Usage guide</a></p>
 <h2>Trinity</h2>
 <p>Trinity runs beneath the MATE desktop on Trisquel GNU/Linux. A local coordinator records system activity and explains when optional work should wait. In a separate experiment, we converted a running Trisquel virtual machine into a Trinity workstation and checked that its existing packages and a test file survived a cold boot.</p>
 <p><a href="https://github.com/freecomputation/trinity">Trinity source</a> &middot; <a href="https://github.com/freecomputation/workstation-installer">workstation-installer and trial notes</a></p>
