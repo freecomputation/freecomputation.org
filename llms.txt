@@ -16,20 +16,20 @@ Project repository — [freecomputation/lc](https://github.com/freecomputation/l
 
 [Linux Communicator](https://github.com/freecomputation/lc) is a planned command-line tool for running Linux applications from BSD systems through a Linux guest.
 
-## USB Wi-Fi driver
+## mt7921u — USB Wi-Fi driver
 
 We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.
 
 [mt7921u source and test notes](https://github.com/freecomputation/mt7921u)
 
-## Computer science workstation
+## NetBSD-CS — Computer science workstation
 
 Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.
 
-[Workstation source](https://github.com/freecomputation/netbsd-cs)
+[NetBSD-CS source](https://github.com/freecomputation/netbsd-cs)
 
 ## Trinity
 
 Trinity runs beneath the MATE desktop on Trisquel GNU/Linux. A local coordinator records system activity and explains when optional work should wait. In a separate experiment, we converted a running Trisquel virtual machine into a Trinity workstation and checked that its existing packages and a test file survived a cold boot.
 
-[Trinity source](https://github.com/freecomputation/trinity) · [Workstation installer and trial notes](https://github.com/freecomputation/workstation-installer)
+[Trinity source](https://github.com/freecomputation/trinity) · [workstation-installer and trial notes](https://github.com/freecomputation/workstation-installer)
