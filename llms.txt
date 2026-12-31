@@ -10,6 +10,10 @@ The current installer runs in a virtual machine. Type install to use the disk la
 
 [FCBSD source](https://github.com/freecomputation/fcbsd) · [Installation notes](https://github.com/freecomputation/fcbsd/tree/main/installer)
 
+## lc — Linux Communicator
+
+[Design notes](https://github.com/freecomputation/fcbsd/tree/main/lc). Planned bridge for launching terminal programs in a Linux guest from FCBSD and returning output, errors and exit status.
+
 ## USB Wi-Fi driver
 
 We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with FCBSD is still pending.
