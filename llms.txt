@@ -2,14 +2,6 @@
 
 Recent work on operating systems, device drivers and development tools.
 
-## fcbsd
-
-fcbsd is a workstation operating system for amd64 computers. Our first hardware target is the ThinkPad X200 running Libreboot. We test in a virtual machine while we work toward a physical installation.
-
-The current installer runs in a virtual machine. Type install to use the disk label fcbsd and the account freecomputation. Type install --custom to choose your own names.
-
-[fcbsd source](https://github.com/freecomputation/fcbsd) · [Installation notes](https://github.com/freecomputation/fcbsd/tree/main/installer)
-
 ## lc — Linux Communicator
 
 Project repository — [freecomputation/lc](https://github.com/freecomputation/lc)
@@ -18,7 +10,7 @@ Linux Communicator is an experimental tool for running Linux commands from BSD s
 
 ## mt7921u — USB Wi-Fi driver
 
-We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel. Integration with fcbsd is still pending.
+We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel.
 
 [mt7921u source and test notes](https://github.com/freecomputation/mt7921u)
 
