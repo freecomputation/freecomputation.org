@@ -36,6 +36,6 @@ Our independent port of the OpenAI Codex CLI builds on NetBSD 11.1/amd64 with th
 
 ## theseus-ccm — Continuous Computation Machine
 
-Can a computation outlive the machine that started it? We plan to test whether a running program can move between kernels and processor architectures, keep its state and resume at the same point after the original host shuts down.
+Can a computation outlive the machine that started it? In our first experiment, a NetBSD guest resumed a program from a 136-byte checkpoint saved by a Linux guest. Both systems produced identical final states.
 
-[theseus-ccm repository](https://github.com/freecomputation/theseus-ccm)
+[theseus-ccm repository](https://github.com/freecomputation/theseus-ccm) · [Code poster (PNG)](https://freecomputation.org/downloads/theseus-ccm-core.png)
