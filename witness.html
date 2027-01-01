@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens when the witness dies? | Free Computation</title>
+<meta name="description" content="In 14 QEMU runs, fresh witness processes recovered the same reports and disk contents across 800 planned replacements and 604 forced process deaths. The trusted journal and controller survived.">
+<link rel="canonical" href="https://freecomputation.org/witness.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiment 42 &middot; 1 January 2027</header>
+<main>
+<h1>What happens when the witness dies?</h1>
+<p>Imagine that Theseus has sent the result of request 49. The process responsible for checking and recording the result disappears before answering. Should Linux repeat request 49 or move on to 50?</p>
+<p>Both decisions can be correct. If the witness died after writing one of two sectors but before committing, the transaction rolls back. The successor sees 48 completed requests and retries 49. If the witness committed both sectors and the report before dying, the successor sees 49 and refuses the duplicate.</p>
+<p><strong>We tested both outcomes at every request position.</strong> The two QEMU guests stayed booted while separate host processes took turns checking replies and committing the results. In 14 runs, all 1,414 committed reports and all 14 final disk images matched the expected results.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/relay/replacement.md">Technical report and proof</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/results42.txt">Trial record</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53215032405">QEMU replay</a></p>
+<h2>Can the replacement itself fail?</h2>
+<p>A standby opens the journal when request 48 is complete. The old witness finishes 49. If the standby relies on what it read when it first opened the file, it will be one request behind.</p>
+<p>Instead, the standby locks the journal for writing, checks the current ownership number, reads the latest committed report again and increments the number in one transaction. Every writer has to present its own number. Once the new number is committed, the old witness can no longer write, even if it offers precisely the right result.</p>
+<p>We also killed the standby during this change. If the ownership number stayed the same, the previous witness still held authority. If it advanced, the old witness had already lost authority, even though the new witness never answered. In both cases a fresh process could read the surviving number and take over.</p>
+<h2>Where the 604 processes died</h2>
+<table>
+<thead><tr><th scope="col">Point of failure</th><th scope="col">Deaths</th><th scope="col">Observed outcome</th></tr></thead>
+<tbody>
+<tr><th scope="row">Before request commit</th><td>303</td><td>After inserting the report, writing one sector or writing both, the incomplete transaction rolled back. The guest retried.</td></tr>
+<tr><th scope="row">After request commit</th><td>101</td><td>The reply was lost. The replacement refused the duplicate.</td></tr>
+<tr><th scope="row">Before ownership commit</th><td>100</td><td>The previous ownership number survived.</td></tr>
+<tr><th scope="row">After ownership commit</th><td>100</td><td>The new number survived without an acknowledgement.</td></tr>
+</tbody></table>
+<p>In eight additional runs we made 800 planned replacements. At 24 boundaries, two candidates tried to acquire the same authority. Exactly one succeeded each time. Across the planned and interrupted transfers, retired witnesses committed none of the 1,000 valid next requests offered to them.</p>
+<h2>What stayed in place?</h2>
+<p><a href="/relay.html">Experiment 41</a> moved the computation between Theseus and Linux. This time we also replaced the process deciding which results count. Both changes occurred in the same runs, with 1,200 guest handoffs overall. Two control runs kept the guest fixed so we could isolate witness replacement.</p>
+<p>The same trusted host, input source, controller and SQLite database survived. Every witness used the same code. The seven-byte guest payload alone cannot tell a replacement whether a write committed. That evidence lived in the journal. The experiment covers a bounded workload and transactional disk effects. It leaves loss of the journal or the entire host open.</p>
+<h2>Reproduce the result</h2>
+<p>The <a href="https://github.com/freecomputation/theseus/blob/main/relay/replace.py">runner</a> compares every committed prefix and all writable sectors with an <a href="https://github.com/freecomputation/theseus/blob/main/relay/oracle.py">independent calculation</a>. The <a href="https://github.com/freecomputation/theseus/blob/main/relay/audit42.py">offline audit</a> checks the case counts and final digests against Experiment 41. The <a href="https://github.com/freecomputation/theseus/actions/runs/53214800583">recorded run</a> contains the build details and guest boot messages.</p>
+</main>
+<footer><a href="/#experiment-42">Research index</a> &middot; <a href="/papers/continuity.pdf">The Mathematics of Computational Continuity (PDF)</a></footer>
+</body></html>

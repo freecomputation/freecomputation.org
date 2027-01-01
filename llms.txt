@@ -10,7 +10,7 @@ How much must a machine remember to keep a computation running when its parts ch
 
 Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.
 
-[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-41)
+[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-42)
 
 ### How much does a fault-tolerant handoff cost?
 
@@ -70,6 +70,7 @@ One flipped message bit and a wrong starting assumption can occur at the same ha
 - [Experiment 39. Can a legal message be false?](https://freecomputation.org/relay.html#trust) A trusted witness rejected ten internally consistent but incorrect reports. The other system continued from the last accepted result.
 - [Experiment 40. What if the kernel dies mid-request?](https://freecomputation.org/relay.html#failure) Linux recovered the expected result in 115 Theseus loss trials, including a kernel fault at every request position.
 - [Experiment 41. Can two operating systems take turns?](https://freecomputation.org/relay.html) Independent Rust and C implementations completed 600 handoffs across three workloads. Every report and the final modeled disk matched the reference for each run.
+- [Experiment 42. What happens when the witness dies?](https://freecomputation.org/witness.html) In 14 QEMU runs, fresh witness processes recovered the same reports and disk contents across 800 planned replacements and 604 forced process deaths. The trusted journal and controller survived. [Technical report](https://github.com/freecomputation/theseus/blob/main/relay/replacement.md) · [Trial record](https://github.com/freecomputation/theseus/blob/main/relay/results42.txt) · [Replay](https://github.com/freecomputation/theseus/actions/runs/53215032405)
 - [Can discrete memory have a continuum of rates?](https://github.com/freecomputation/theseus/blob/main/continuum.md) Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. [Finite checks](https://github.com/freecomputation/theseus/blob/main/exchange/rates.py) · [Measurements](https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt)
 
 - [Guest replacement](https://github.com/freecomputation/theseus/blob/main/docs/swap.md)
