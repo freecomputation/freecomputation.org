@@ -14,3 +14,27 @@ jobs:
           persist-credentials: false
       - name: Check rendered links and widths in Chrome
         run: node .github/check.mjs
+      - name: Check published HTML, plain text, sitemap and three downloads
+        env:
+          REVISION: 734925c55663e1cc4b4a9f6ecdaaa8bd3672d7f0
+        run: |
+          set -eu
+          for path in index.html llms.txt sitemap.xml; do
+            page="$path"
+            if [ "$path" = index.html ]; then page=""; fi
+            dest="$RUNNER_TEMP/$path"
+            for i in $(seq 1 25); do
+              if curl --max-time 12 --silent --show-error --fail --location -o "$dest" "https://freecomputation.org/$page?rev=$REVISION&attempt=$i" && cmp -s "$path" "$dest"; then break; fi
+              sleep 6
+            done
+            cmp "$path" "$dest" || { head -c 380 "$dest"; exit 1; }
+            echo "PASS published $path"
+          done
+          for path in downloads/*.png; do
+            curl --max-time 20 --silent --show-error --fail --location -o "$RUNNER_TEMP/asset" "https://freecomputation.org/$path"
+            cmp "$path" "$RUNNER_TEMP/asset"
+            echo "PASS $path"
+          done
+          curl --fail --silent --show-error --location --max-time 20 -D "$RUNNER_TEMP/headers" -o "$RUNNER_TEMP/home" https://freecomputation.org/
+          grep -iE '^HTTP|^age:|^cache-control:|^cf-cache-status:|^last-modified:|^x-cache:' "$RUNNER_TEMP/headers"
+          if cmp -s index.html "$RUNNER_TEMP/home"; then echo "PASS canonical origin"; else echo "Canonical page is cached"; fi
