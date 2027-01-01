@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a computation outlive its original journal? | Free Computation</title>
+<meta name="description" content="Theseus and Linux resumed on separate runners after the original guests, controller, witness and journal were gone. The experiment shows which evidence had to survive.">
+<link rel="canonical" href="https://freecomputation.org/journal.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+fieldset {border:1px solid #888; min-width:0; margin:1em 0; padding:.65em;}
+select {display:block; max-width:100%; font:inherit; margin:.25em 0 .6em; padding:.15em;}
+code {font: .88em monospace; overflow-wrap:anywhere}
+details {margin-top:.8em}
+@media(max-width:480px){body{margin-top:1em;padding:0 .75em}table{font-size:.9em} fieldset{padding:.45em} td,th{padding:.3em .12em}}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiment 43 &middot; 1 January 2027</header>
+<main>
+<h1>Can a computation outlive its original journal?</h1>
+<p>After request 50, the first runner stopped its witness, exported the committed records and removed the database. Both virtual machines shut down. The controller exited.</p>
+<p>On another runner, a new controller rebuilt the journal and started a new witness. Linux took over the task that Theseus had been running. Before receiving request 51, it had to reproduce report 50 exactly.</p>
+<p><strong>It did. The reverse direction worked too.</strong> All 74 transfers between runners matched the expected report histories and final disk images. What survived was a record of the work, carried between two sets of machines.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/relay/journal.md">Protocol and mathematical proofs</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/results43.txt">Recorded results</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53216426167">QEMU replay</a></p>
+<h2>Could the past disappear too?</h2>
+<p>Consider two runs that differ in one bit of their first input. Each request rotates a 32-bit value five positions and combines it with the next input using XOR. If all later inputs match, that difference rotates forever under the rule. After 100 more requests, it has moved 500 positions, or 20 places around the 32-bit word.</p>
+<p>But change the second input as well, and the difference can disappear. In the recorded example below, the first reports differ. Reports 2 through 101 agree exactly, and both runs finish with the same disk. Only their full histories distinguish them.</p>
+<h3>Compare two recorded QEMU runs</h3>
+<p>Start with the cancellation case. Then choose any single-bit change and watch the final stream and disk comparisons. These values come from the <a href="https://github.com/freecomputation/theseus/blob/main/relay/results43.txt">trial record</a>.</p>
+<fieldset>
+<legend>Recorded comparison</legend>
+<div id="controls" hidden>
+<label for="direction">Which system took over?</label>
+<select id="direction"><option value="TL">Theseus to Linux</option><option value="LT">Linux to Theseus</option></select>
+<label for="change">How did the input change?</label>
+<select id="change"><option value="33">Flip bit 0 and cancel it on request 2</option><option value="1">Flip bit 0 only</option><option value="2">Flip bit 1 only</option><option value="3">Flip bit 2 only</option><option value="4">Flip bit 3 only</option><option value="5">Flip bit 4 only</option><option value="6">Flip bit 5 only</option><option value="7">Flip bit 6 only</option><option value="8">Flip bit 7 only</option><option value="9">Flip bit 8 only</option><option value="10">Flip bit 9 only</option><option value="11">Flip bit 10 only</option><option value="12">Flip bit 11 only</option><option value="13">Flip bit 12 only</option><option value="14">Flip bit 13 only</option><option value="15">Flip bit 14 only</option><option value="16">Flip bit 15 only</option><option value="17">Flip bit 16 only</option><option value="18">Flip bit 17 only</option><option value="19">Flip bit 18 only</option><option value="20">Flip bit 19 only</option><option value="21">Flip bit 20 only</option><option value="22">Flip bit 21 only</option><option value="23">Flip bit 22 only</option><option value="24">Flip bit 23 only</option><option value="25">Flip bit 24 only</option><option value="26">Flip bit 25 only</option><option value="27">Flip bit 26 only</option><option value="28">Flip bit 27 only</option><option value="29">Flip bit 28 only</option><option value="30">Flip bit 29 only</option><option value="31">Flip bit 30 only</option><option value="32">Flip bit 31 only</option></select>
+</div>
+<table>
+<thead><tr><th scope="col">Value</th><th scope="col">Original</th><th scope="col">Changed</th></tr></thead>
+<tbody>
+<tr><th scope="row">Input 1</th><td><code id="a0">d7022149</code></td><td><code id="b0">d7022148</code></td></tr>
+<tr><th scope="row">Input 2</th><td>0</td><td id="word">32</td></tr>
+<tr><th scope="row">Final stream</th><td><code id="a1">87bd71e3</code></td><td><code id="b1">87bd71e3</code></td></tr>
+</tbody></table>
+<p>Input 1 and the final stream are hexadecimal. Input 2 is decimal.</p>
+<p id="finding" aria-live="polite">Only the first report differs. The final disk matches. The full report histories differ.</p>
+<details id="digests" hidden><summary>Compare SHA-256 digests</summary>
+<p>Original reports<br><code id="a2"></code></p><p>Changed reports<br><code id="b2"></code></p>
+<p>Original disk<br><code id="a3"></code></p><p>Changed disk<br><code id="b3"></code></p></details>
+</fieldset>
+<h2>Two different memory requirements</h2>
+<p>Suppose the successor knows how many requests have finished, but has no access to past inputs. Each request carries a 32-bit word and a one-bit command. Every combination is allowed.</p>
+<p><strong>To predict future reports</strong> after request 50, it needs 35 bits in this model. There are 32 bits of stream state and eight possible cursor positions. Any difference in those fields changes the next report.</p>
+<p><strong>To reconstruct all 50 previous reports</strong> it needs at least 1,650 bits. The reports reveal every past input and command. Saving those 50 pairs and replaying them would meet that bound. In general, the exact fixed-length requirement is 33 times the number of completed requests.</p>
+<p>The bounds cover different promises. Neither includes the cost of proving authority or surviving a fault. Our actual transfer at request 50 used 13,887 bytes of JSON, including full reports, sector contents and metadata. The guest itself still received a seven-byte recovery payload.</p>
+<h2>What we tested</h2>
+<table>
+<thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Journal replacement</th><td>1,400 moves between distinct filesystems on one runner. The original file was removed at every move.</td></tr>
+<tr><th scope="row">Interrupted moves</th><td>800 of those moves included a forced process death. We tested eight stages at each of 100 boundaries.</td></tr>
+<tr><th scope="row">New runner</th><td>Six transfers at early, middle and late boundaries, plus 68 tests with fresh first inputs. All 74 continued in the other OS.</td></tr>
+<tr><th scope="row">Combined evidence</th><td>88 completed runs, 8,888 committed reports and 88 matching final disk images.</td></tr>
+</tbody></table>
+<h2>What still had to survive?</h2>
+<p>The original running instances could all go away. The successor still needed evidence of the committed past. A trusted workflow delivered that evidence once, to one successor. The two jobs verified distinct host boots. We cannot infer whether they used different physical hardware.</p>
+<p>The cross-runner handoff paused execution. The 800 process deaths were tested locally. Loss of the only transfer copy, competing independent recipients, and uninterrupted physical host replacement remain outside these results.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/relay/journal.py">Journal code</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/voyage.py">Cross-runner test</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/audit43.py">Offline audit</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53216081845">Recorded QEMU run</a></p>
+</main>
+<footer><a href="/witness.html">Previous experiment</a> &middot; <a href="/#experiment-43">Research index</a> &middot; <a href="/papers/continuity.pdf">Research paper (PDF)</a></footer>
+<script>
+const records={"TL":[["d7022149","87bd71e3","84e5d86abaaef9dfa8f84986036d9234bc2ca83e66be1439c736cfbac4b41e11","d8f19a497f2dfe819cece33f76a5358dc1251023ed1c0aa771cb9bcb99c9b9e1"],["d7022148","87ad71e3","eda6be92aceb4d014522ada7f0b0f1eb9899ab9ee243fc298eaab9b9a9d9646a","dc9344684b6baf8ca6bc5e06ae6acedc4d263f752fd80ac1e0fab85362335759"],["d702214b","879d71e3","7f5d21d6af97424912e909073515f342f884f26a30d6662fd035809660483659","e352c4c03c120cbc48768ea710ce2dca56727ff3425df8934b5e0331bb7e00c2"],["d702214d","87fd71e3","1f35fbf240f1a033cd175d2ba7ad95c326f0b98449bab67997de4f06e1f753a0","d3499690029ca55d34d44b543e378ec81cd713a94b5aabee95288ab2c28b111c"],["d7022141","873d71e3","48f602ace8d82ed004b1f24cd01004dbf2291b6819ac51e5edf006273cc57b20","a081e1f187a2daadfa2911633394b40d41a1299eed4334812cba39c0593bf0a2"],["d7022159","86bd71e3","1d99971ec86887053560bb2a9dce04b68e395b2b465df3f3e250903914e2c590","430debd60ad8e88b3c0bb6dcd2b22c841779f5d33336f152fe633ceaa239c739"],["d7022169","85bd71e3","2f9d508566922f896bf1a4305066bf0947a41b71131b9b7fbc79280691bb7a76","d04f6910e9865467811ace14589d50ed22b211729d5fe7bff2f8b81327d6a74d"],["d7022109","83bd71e3","d28dad8dc469f52d67057b64f5ba7fa647870bdd37c4d0d7d206866f874d4276","36db1a8ea0f3ec5620b7b4932cb676e0ff0aef7ee6475710d4177c65ea9b2880"],["d70221c9","8fbd71e3","333ae2cde16fe31d950046841479380cdeb4e85478a07a2064465e3bc206c735","490ff75c900344f419b78e2c62dbfba64a4bdf160bd4d19894b7e8375c08704c"],["d7022049","97bd71e3","52ac0e8f8e1e430c2a1b30f1ae9b8c8db982607c5f64697dd9d24c629a273d4f","c9bd0eb87f1728866fe4a54da1233ac30a4cc4295072399c2dbfbf7664015762"],["d7022349","a7bd71e3","6524a7c18b9c3ee48ee82cbc8d6999360b453115da2a75ad09d5004e9f3d5dc1","f4d823e078f6bcd390748dbdd46971d07af841dd9d1e624849a7ed81eeed8596"],["d7022549","c7bd71e3","9ab26bac46dcfda7d3047d403cbcb7b039ad5b708166ed2398e6fa6946691bba","9a6e50455eb185f227695283392eb0542fafc3e3552af85b53bf25700f952901"],["d7022949","07bd71e3","8a4525ce81ef5d26569bb7d0f84cd200bb691458dfb4a750ec981f93b311fccc","9df0468c6484d00a0b69e800a2e15ac0c7fd3f5390536f9ba47c356d7a3eed42"],["d7023149","87bd71e2","f5a52943ace68839d0604e2283e21fdb8e468670164002f82477afcd237fd29f","6bc70c83bd21b22bbbb7124eac91a00d028701f2ae2786df8043950ab9fa58b5"],["d7020149","87bd71e1","12bb55bb301bb98fc4bf3d9b040f2482b4d175427583e57239289bcf03ec70b1","ad842b07a7e7cb054f573694279dc4ea0bf3c6fcd0a5bd44785cec66cd53ff49"],["d7026149","87bd71e7","2430265231908a9882cfa361ccc499e03a966c4626f4078b567a75dfed8f2aa6","9816116a256a4302b2e5353ad15282e93ab4becf6a6dcf9c4e4164497c2bddc8"],["d702a149","87bd71eb","63043ca5a9240934c6256481f0f099540ef8a459d299014670810aeb679c795f","c4e7bd27c7090cd3192467f34a7b2874d689f21251eec99df98683ce8ee5f95e"],["d7032149","87bd71f3","62c4f99a715ef754afa1fc4265e933a6882d9ddd61e5258038e7c1702a3b437d","2220175a402a00f0bbe6836e813033cf05c40130e522c9a0f8bc31e882f0a989"],["d7002149","87bd71c3","fdfa089470b57f06273186a6c6bf88464fcaa51110b8c7914e449c18ece64b42","c97ef66585d8bd8c00e60f679f67f00e1c3231c91a25bec69c965275109ac682"],["d7062149","87bd71a3","99e08070d8d94979363d9d1a104701659b6eecb858f98c3145b8473d884f035f","469fd780efcaba06ea7f1a6f6882886dfd442466bed18120fed966523274bb55"],["d70a2149","87bd7163","b13771f1639cc61a082c5a9659c9233125e565c2ae87401d43c8ddbe96b38eab","18c92ff8bae770e82a4e4ac93e2d4d5067757ef3f440644f3a0154d3a99bff71"],["d7122149","87bd70e3","c2b2174d9911ff0416d874ec9feae4ef21178166697d03d776cce6ce41835998","2665c62abe55785c26bf0e849cd948efc642750d19641e8f4fb82d75bb9a6147"],["d7222149","87bd73e3","df3beb1fd7d5450b5f5484f1efa388f7a10490f30753ea1b725f472f2ee05331","0287c1c0ff032d56e3864b16125d5903d06a1138853895d8602d709e665f402d"],["d7422149","87bd75e3","7897e05596b8905e82dc70d8a1d8fc441396fa2124ce1f14bbe155184994de9c","4ebf075a547a494cf928f5287adcaf257362ba106f3ca4bb0ccbdbaa6185bcf9"],["d7822149","87bd79e3","beb856d7a71bb41eb41459361b5d107014096e3e1500a2a88c3a60549c89a385","e3efec7f6bc27984051e72a2cda2bbd60fc452faaad0bc6da83f6d8c4ea0f507"],["d6022149","87bd61e3","f78ba1e7374f67e8587881787a23fd76c863d6abfb8e86a9aeaef88056bb0dc8","7ad41bc877a9bb657c7626a5094a867bfced4e14bea23f84da025363abdae73f"],["d5022149","87bd51e3","65cafbb5e2e35b4adf079723c017414298482a9077561a49c705fc1ec455db00","dab792a7cdd88d6ab63744e8d2abc65bfba3f03535047037f3032e30ec68a0df"],["d3022149","87bd31e3","723004ab7bc3232fb8d1993277f20444c199a56f817cf7048266908c5079b182","44a4da7741cf36ffd66d5a7b4d03d39b1406c12fc37ab6b2c544a4b18517325a"],["df022149","87bdf1e3","10d1ac76eb0c064637d60da9fd01173a5532304dffc53b7679ca508d7d5ce707","7205040e3582a4f8beb2596525e87bfc6626d625fe287d0d4d7df5c82ba04e29"],["c7022149","87bc71e3","7c6435b239bbcef4a62b8904069ef940997ef5ba113f4c47de2ffd03db2652b0","cc8a2dd04e4a4a28cc5442edd415e2c8218531dd2450cf83a264350f9344bb3f"],["f7022149","87bf71e3","e7a0c13e8782e57b5526a647047633b9411ff4a52d7148a346abb1a919c4a043","6f614a6746a81fc579c5b36e58ce18ee5b303175e59b810d26177a3d5268611a"],["97022149","87b971e3","f0570d0ebc27501da714545794fa00f81a9540d727165ad8ae0b38df20ededb2","5b896ce9dee00e41e77a2adda887873d34a1589768ab0f738f70e1f5c1be21b5"],["57022149","87b571e3","6ffd5c0b298f40028b14823a12fb980cf040b3a7a6bee3708a0843ceb3e4c305","ae76afecddf09d009312e7c5c2cba41f0d63e15dc0d1145519edbe720badb104"],["d7022148","87bd71e3","1ca6e0396b568ba80796af62731694518d66be2efcef1c43bc55ebbaa3b3f7cc","d8f19a497f2dfe819cece33f76a5358dc1251023ed1c0aa771cb9bcb99c9b9e1"]],"LT":[["1e421fbe","68c1e5e0","7e4fcd6ddfb656ef980a8bc7a4d46bd71183d2eff7c0ca6d89d91552f6443a8e","9e0d0f67ae392461388e153ccb4bc3d0e4874357777796cfb3e42f9f616ae830"],["1e421fbf","68d1e5e0","b2d8b264508f52b9549801937613d2613ccf8a6a47f52b5a3e38b10332ae84f9","f51ca55b35e839b3e1e2d498b1cdd809fb4b98067f3437d87f98a205684f7df9"],["1e421fbc","68e1e5e0","16dea108220846e07be7057c6b3a598f4fa5f65982e9f4f5ad87033beb7fbb0a","e05afb5c9cc3e7783aa62efa64ff57223039d39c6f16e8984099e0f794e8dc80"],["1e421fba","6881e5e0","331be89f1d4920697870fe2b777d8bc602fca3b5609406be65430c4485a334a8","df4c3e46194b40990ee61d1151f70172da93795675249966bdafa453e7134bd7"],["1e421fb6","6841e5e0","c5150a16a7b4757af2f3a41503a0ef13948134a992726604e25b08196645bb64","c6cc62b0892f56a9c6e81f8501d65cb09bbe6e34493945a4b1b3c21157d5698e"],["1e421fae","69c1e5e0","e08b2a9de0b5c13f3d39cfce42c5575a7565b5e63f3ec83f7c6b2b307c1a9636","993f8f6228547835e3652e484d020a2b132f07df1889eb7b99dd9e7e7a986896"],["1e421f9e","6ac1e5e0","43c3b0e6cdff54f13c533a6113bef746debb8b8daae3365144bde50003140b93","aad7cd758b57b1c36657fc587428119e2c687a4ad5c8c3e20be5cbb7c2914a25"],["1e421ffe","6cc1e5e0","34a969404f76567e8cf1294f98b658456bec9b097b731ab81d302015d369ce33","825f74fe7ebb98a18c48d7196de25f01f5160681795ba0ec2db8abe1c7388ab3"],["1e421f3e","60c1e5e0","452c87bf4bbbac3495916718f3ad06e85cf4944c07a785b5e5dfde24ab14a79c","035ef4153da9001f18ddad86a059b0976989888b3a05e8a9217c465e536ca7a6"],["1e421ebe","78c1e5e0","3559b5cd0193db0701d1a5275c554c42e9a8ee35be204366ade5ae6f94a91232","54967f832e940236d4a7ad1e5dc7708745721c50f7725b44b60de71a5bbf7768"],["1e421dbe","48c1e5e0","75e2b5c899cb974bb87808ffb72262fa5bb0b1b0739fbb6b3ad5314fae6d0db9","59d5abbf80271c06c405befda2f420bb6be3cce2cf523ac551bc64fc569d78b2"],["1e421bbe","28c1e5e0","0625cb2f1af831ee787ec4679d9a71e2bb0e28287394d009b0f15643b67c96c9","a13520d31f7fdcb8df23c62b08b9f4a3ce88a802cbb7ca349a5776d0cf76cad6"],["1e4217be","e8c1e5e0","2977807216a02a0df3907e471f526b72ac684c2fcdc1f4a2386e8b8cde5dcdfe","d02297af9eca5e11344663080c0066ed1150a01dc3b4d6e0d5f4e53467fa602b"],["1e420fbe","68c1e5e1","94363b82cdcb1972d56adc7ebbcf57f4574647dcaad97bb8c17442b0f0d74549","d0118a103a09fc4fb819d8aaf39e2999c3765682c0c9345966977cb3cd671652"],["1e423fbe","68c1e5e2","4ae485f81a60ed026fc04051df91831cf304c0f8feb41e3d302a740cf0a62e59","37447ded5d5be862b8b8188264cc7b0ab8ae7cb94d9a192d8e82d06c15cb7a97"],["1e425fbe","68c1e5e4","55048063ea97b3a72ddcb0efd4abcff8edd4c94733aba347e2cffda0fc18a1f8","4141dbcc484548828afee0611143d2e49d4711221d854149677e30f44963225d"],["1e429fbe","68c1e5e8","b60db4602beb70c4c8951be16c51c3b32364356a1de1da9b2994599803d9e5ce","a6a04f894214955654fd044b05514b59d4f6696f4a083edb785ec05c0d6fcad5"],["1e431fbe","68c1e5f0","21e473a9395698425d237e44c769664e649e1ff3a19ed71a15252e6659cf0d0b","512be464f2ac20279792499d55e8b9aaa248ff13e1de06cff06d3d8579384671"],["1e401fbe","68c1e5c0","f0334f3ea0517cfb4fea330ebc9337990d3bb0cad0f8e7ef982a39c43f52e4eb","414d6e8a0a1f20278b7f5c9b0cbc784256dd82ba3e28906102f5a1139702ccdf"],["1e461fbe","68c1e5a0","a7e59c2b90886a30693e3bc0af78f3e7660b10881104c94078f8bdd112a771d0","3e4eaad6bc19679ca1e7b66118636573401d56a752d8205fd3277748ed4237b3"],["1e4a1fbe","68c1e560","878bc739db23b7a211cba4de2d82351843814ab260752e2964e79597d022ec03","df83b265f7b52b61339bcac73546f677ff732a5add30edd17c6b4520b9b4f375"],["1e521fbe","68c1e4e0","8482ad1cb46f5d7c49e8e198cb2c0b915356fdfeb6f977592efbc04ede2e945d","3c7377d7987b4ce2b02f2ba61f19604de9b7804d1a884b25e70bfaf111b396ab"],["1e621fbe","68c1e7e0","db78f41907b2d57af136d935e59c0c1c2fddaf005b1c5c7ae726095a97223167","8f56c1cf3cd42ca3da17aa2ef8138927b9a4d370f91bce01157e4e1c335fb39b"],["1e021fbe","68c1e1e0","c8f67db0a6713c784e54ac44c48306a891b1c67589a320b64e84a21a24fbe230","201d42eae15a1e0ceb2918a4d7a23825d75b17996fe645389098a0858ed58e99"],["1ec21fbe","68c1ede0","6860626356ccb3ae1cd193e4acaab8d4c7021ef9bc6efa8c9a7057372881b579","bc80a8c3b8d09b1d8217e7a1a8933c070444f6f577d4b31b6b194104660f3338"],["1f421fbe","68c1f5e0","cabe5f73d3a9574876bb98c1b8eaf14a76a46160640634722886225268e16d92","666a12f79e90cc62214abc03ca79c1c3e8f99fbfa5f6002384ba57fae148ee45"],["1c421fbe","68c1c5e0","e75c06861cd1f908da3b4a72dd086ca6d6a309bae38129a2c22ed7c5c1727757","9ae4088c11c931e9ea5eb1d9bb440e63adb6308df732993f724bf85348a513d4"],["1a421fbe","68c1a5e0","281b70b59f1550c9cf23351bd80743c1742adbd06a8f6210883d6a8f71a3003f","e31d8f2df193c8f6b27513a42130f85d5fa855e7735954e22594270230404990"],["16421fbe","68c165e0","57589dec03602f12581e2befcb15910ae36e4630aa1880bfc1298e4416b693eb","0506c2023c7421f4d2a0a768689cfe5e793df2e9e89dbd15d430dda0743b4b3f"],["0e421fbe","68c0e5e0","c1147671d9e07f1e226c4f825b6a5d6c041de67436dbf287bbfb2a04e94f7f9a","6f8cefae3c06f921b2db29a5cbe876941286606685853d391d926e09c19c8274"],["3e421fbe","68c3e5e0","cd3fb180dc894b0578fa67388d1fcb35ac46057c6373efbca1e888aa3268610d","31fb5b0c00f5bae34cdc6ae8b0ae88d343143239e7016c0ebe3e766eb58d77c4"],["5e421fbe","68c5e5e0","04c4ae819951eb889115b53f358f49acbdc4982bde59e95d82d2e99889dfcafd","96cb206b45c9cd627e53437ed0474f3521a9316f162810ac7a5e78b6ce3d379a"],["9e421fbe","68c9e5e0","e055713a1f2893948441140461d5adb847b045ebf8e5104af417b9f8d0c95bc6","42e1a902fa41b88c4ed7d796d605e91736977b66a7c2286125b944c12b3ee3f0"],["1e421fbf","68c1e5e0","6ae666d423c83a29a0c79a112b9421c6ad1cf6e82efd473af14f117a2a3be2cf","9e0d0f67ae392461388e153ccb4bc3d0e4874357777796cfb3e42f9f616ae830"]]};
+const el=id=>document.getElementById(id);
+function compare(){
+  const data=records[el('direction').value];
+  const k=Number(el('change').value);
+  const a=data[0], b=data[k];
+  for(let i=0;i<4;i++){
+    el('a'+i).textContent=a[i];
+    el('b'+i).textContent=b[i];
+  }
+  el('word').textContent=k===33?'32':'0';
+  const note=k===33?'Only the first report differs.':'The streams differ in every report. The last difference is at bit '+((k-1+500)%32)+', counting from bit 0.';
+  el('finding').textContent=note+' The final disk '+(a[3]===b[3]?'matches.':'differs.')+' The full report histories '+(a[2]===b[2]?'match.':'differ.');
+}
+for(const id of ['direction','change']) el(id).addEventListener('change',compare);
+compare();
+el('controls').hidden=false;
+el('digests').hidden=false;
+</script>
+</body></html>

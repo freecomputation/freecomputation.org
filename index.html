@@ -40,7 +40,9 @@ footer { font-size: .9em; }
 <h3 id="continuity"><a href="/papers/continuity.pdf">The Mathematics of Computational Continuity</a></h3>
 <p>Free Computation &middot; Research preprint &middot; 1 January 2027</p>
 <p>Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.</p>
-<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-42">Latest experiment</a></p>
+<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-43">Latest experiment</a></p>
+<h3><a href="/journal.html">Can a computation outlive its original journal?</a></h3>
+<p>Experiment 43 &middot; Theseus and Linux resumed on separate runners after the original guests, controller, witness and journal were gone. The experiment shows which evidence had to survive. <a href="https://github.com/freecomputation/theseus/blob/main/relay/journal.md">Proofs and protocol</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/results43.txt">88 runs</a></p>
 <h3><a href="/witness.html">What happens when the witness dies?</a></h3>
 <p>Experiment 42 &middot; In 14 QEMU runs, fresh witness processes recovered the same reports and disk contents across 800 planned replacements and 604 forced process deaths. The trusted journal and controller survived. <a href="https://github.com/freecomputation/theseus/blob/main/relay/replacement.md">Protocol and proof</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53215032405">QEMU replay</a></p>
 <h3><a href="/relay.html">A computation across Theseus and Linux</a></h3>
@@ -133,6 +135,8 @@ footer { font-size: .9em; }
 <dd>Independent Rust and C implementations completed 600 handoffs across three workloads. Every report and the final modeled disk matched the reference for each run.</dd>
 <dt id="experiment-42"><a href="/witness.html">Experiment 42. What happens when the witness dies?</a></dt>
 <dd>In 14 QEMU runs, fresh witness processes recovered the same reports and disk contents across 800 planned replacements and 604 forced process deaths. The trusted journal and controller survived. <a href="https://github.com/freecomputation/theseus/blob/main/relay/results42.txt">Trial record</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/audit42.py">Offline audit</a></dd>
+<dt id="experiment-43"><a href="/journal.html">Experiment 43. Can a computation outlive its original journal?</a></dt>
+<dd>1,400 journal moves included 800 interrupted transfers. Across separate runners, all 74 continuations matched the expected histories. Two different pasts produced the same final disk and the same last 100 reports. <a href="https://github.com/freecomputation/theseus/blob/main/relay/journal.md">Mathematical bounds</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53216426167">QEMU replay</a></dd>
 <dt id="continuum"><a href="https://github.com/freecomputation/theseus/blob/main/continuum.md">Can discrete memory have a continuum of rates?</a></dt>
 <dd>Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.py">Finite checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt">Measurements</a></dd>
 </dl>
