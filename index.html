@@ -49,6 +49,10 @@ footer { font-size: .9em; }
 <dd>A recurrence counts reachable configurations and distinct future behaviors in one pass over the clients.</dd>
 <dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/independence.md">Independent actions and memory</a></dt>
 <dd>For six updates before a final observation, the sharp minimum is eight states in a chain and 65 for six independent actions under the theorem’s test-selection rule.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/synthesis.md">Deriving the state a handoff needs</a></dt>
+<dd>A Rust compiler groups reachable states by their future replies. For the same two-client arbiter, compact replies require seven bits and detailed replies require eight.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/results/synthesis.md">Generating the handoff code</a></dt>
+<dd>Five finite protocols produced Rust encoders, decoders and examples that distinguish each pair of behaviors. The eight-sector disk model needs three bits.</dd>
 </dl>
 <details>
 <summary>Related proofs, experiments and verification</summary>
@@ -63,7 +67,12 @@ footer { font-size: .9em; }
 <a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/cyclic-priority.md">Review of prior work</a> &middot;
 <a href="https://github.com/freecomputation/arbiter-synthesis/tree/main/proofs">Selected proofs in Lean</a> &middot;
 <a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/results/verification.md">Verification record</a> &middot;
-<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/independence.rs">Rust independence checker</a></p>
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/independence.rs">Rust independence checker</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/src/bin/handoff.rs">Compiler source</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/rotor.mealy">Disk specification</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/generated/rotor.txt">Disk certificate</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/generated/rotor.rs">Generated Rust</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/results/synthesis.txt">Compiler test output</a></p>
 </details>
 <h3>Computational continuity</h3>
 <dl>
@@ -77,9 +86,15 @@ footer { font-size: .9em; }
 <dd>With 512 bytes written, a known position and an intact disk, a new process finished a 4,096-byte write using the remaining 3,584 bytes.</dd>
 <dt><a href="https://github.com/freecomputation/theseus/tree/main/recovery">Recovering the position of an unfinished write</a></dt>
 <dd>For seven possible stopping points, exact resumption costs just one extra bit beyond the largest unwritten payload when the layout is flexible.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/minimal-tcp">TCP continuity with a smaller handoff</a></dt>
+<dd>For one bounded endpoint with the application context available, 22 bytes carry the necessary TCP information. Two live trials each kept one connection through 100 changes using a 338-byte control record.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/equivalence">When replacement preserves every report</a></dt>
+<dd>A Lean proof compares the reports of a two-task model with and without changes of owner. Recovering the generation, stream word and disk position across 100 possible boundaries takes 42 bits without outside information.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/exchange">Replacing the coordinator, scheduler, memory manager and drivers</a></dt>
+<dd>Two Rust kernels exchanged control 100 times per run in QEMU. Four runs matched both uninterrupted kernels on all 101 reports and every disk image. The compact frame carried 42 bits of state in 16 bytes including checks and padding.</dd>
 </dl>
 <details>
-<summary>Earlier theseus experiments and boot instructions</summary>
+<summary>Evidence, earlier theseus experiments and boot instructions</summary>
 <p><a href="https://github.com/freecomputation/theseus/blob/main/docs/swap.md">Guest replacement</a> &middot;
 <a href="https://github.com/freecomputation/theseus/tree/main/native">Native execution</a> &middot;
 <a href="https://github.com/freecomputation/theseus/tree/main/flight">TCP with data in flight</a> &middot;
@@ -92,7 +107,15 @@ footer { font-size: .9em; }
 <a href="https://github.com/freecomputation/theseus/tree/main/boot">Booting in QEMU</a> &middot;
 <a href="https://github.com/freecomputation/theseus/tree/main/relay">Warm and cold handoffs</a> &middot;
 <a href="https://github.com/freecomputation/theseus/tree/main/demo">Three-kernel demonstration</a> &middot;
-<a href="https://github.com/freecomputation/theseus/blob/main/recovery/results.csv">Recovery measurements</a></p>
+<a href="https://github.com/freecomputation/theseus/blob/main/recovery/results.csv">Recovery measurements</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/exchange/record.md">Experiments 23–27</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/minimal-tcp/results/live">Live TCP capture</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/equivalence/Simulation.lean">Equivalence proof</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/equivalence/Private.lean">State bounds</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/equivalence/results.txt">Rust model checks</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/exchange/kernel.rs">Kernel source</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/exchange/results.csv">Observed reports</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/exchange/results.txt">Exchange test log</a></p>
 </details>
 </section>
 <section id="papers" aria-labelledby="papers-title">

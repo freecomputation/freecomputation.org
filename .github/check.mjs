@@ -9,7 +9,7 @@ function probe() {
     check(document.querySelectorAll('h1').length === 1);
     check(ids.length === new Set(ids).size);
     check(a.filter(x => x.getAttribute('href').startsWith('#')).every(x => ids.includes(x.hash.slice(1))));
-    check(document.querySelectorAll('#research dt a').length === 10);
+    check(document.querySelectorAll('#research dt a').length === 15);
     check(document.querySelectorAll('#papers li a').length === 4);
     check(document.querySelectorAll('#projects h3').length === 8);
     check(document.querySelector('#arbiter-synthesis').nextElementSibling.nextElementSibling.firstElementChild.href === 'https://github.com/freecomputation/arbiter-synthesis');
