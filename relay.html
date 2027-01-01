@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A computation across Theseus and Linux | Free Computation</title>
+<meta name="description" content="Experiments 37–41. How Theseus and Linux exchanged a computation 600 times, and what survived 115 sudden guest losses in QEMU.">
+<link rel="canonical" href="https://freecomputation.org/relay.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiments 37–41 &middot; 1 January 2027</header>
+<main>
+<h1>A computation across Theseus and Linux</h1>
+<p>Theseus finished the first request. Linux took the second. Theseus took the third. After 101 requests, what would tell us whether the computation had stayed the same?</p>
+<p>The final sum, 500,500, is a poor test. The program also updates a stream and writes sectors on a modeled disk. It can reach the right sum while writing the wrong data. We compared every report with an independent calculation and checked the entire final disk.</p>
+<p><strong>All 600 handoffs matched.</strong> Each of three input sequences ran twice, once starting on each system. Each run changed owners 100 times in separate QEMU virtual machines.</p>
+<p><a href="https://github.com/freecomputation/theseus/tree/main/relay">Technical report and reproduction instructions</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/relay/results.txt">Trial record</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53213851523">QEMU replay</a></p>
+<h2>What changed hands?</h2>
+<p>The <a href="https://github.com/freecomputation/theseus/blob/main/relay/guest.rs">Theseus kernel</a> ran a Rust interpreter. On Linux, a <a href="https://github.com/freecomputation/theseus/blob/main/relay/init.c">C program running as PID 1</a> computed the arithmetic in groups of ten. They shared a description of the task and its messages. Each implemented the task independently.</p>
+<p>To take over, the next owner received a command and a seven-byte payload. It reconstructed the last report and had to return it correctly before receiving the next request. The seven bytes contain 49 meaningful bits. They measure the recovery payload alone. A trusted host kept the inputs, journal, ownership record and disk.</p>
+<h2 id="failure">What if Theseus stops in the middle?</h2>
+<p>Suppose Theseus has advanced its own state for request 49 and sent part of a reply. It crashes. The host still has 48 committed reports. Linux reconstructs report 48 and retries request 49. If the host already committed request 49, Linux starts with request 50 instead.</p>
+<table>
+<thead><tr><th scope="col">Failure</th><th scope="col">Trials</th><th scope="col">What survived</th></tr></thead>
+<tbody>
+<tr><th scope="row">Kernel fault during reply</th><td>101</td><td>The preceding commit, or the initial state at request one</td></tr>
+<tr><th scope="row">VM stopped before commit</th><td>7</td><td>The preceding commit even after a complete proposal arrived</td></tr>
+<tr><th scope="row">VM stopped after commit</th><td>7</td><td>The new result and its writes, including the terminal result</td></tr>
+</tbody></table>
+<p>All 115 trials matched. A request can execute twice. Its modeled writes take effect once because the host commits them together with the report. This test assumes the host survives. It does not cover external effects such as sending a packet, migrating arbitrary processes or replacing a physical host OS.</p>
+<h2 id="trust">What if the sender is wrong?</h2>
+<p>A sender can change the stream and encode the wrong value perfectly. The receiver cannot tell from the message alone which history actually happened. A <a href="https://github.com/freecomputation/theseus/blob/main/relay/witness.py">witness on the host</a> recomputes the expected result from the last commit and the current input. It rejected all ten deliberately false proposals, five from each system. That check costs trusted storage and computation.</p>
+<h2 id="inspection">How much must the receiver read?</h2>
+<p>On an intact frame, skipping two positions could hide a double error that requires refusal. So even a receiver that chooses its next position from previous answers must read at least 48 bits. Some damaged frames reveal themselves sooner. For this code the earliest possible refusal takes 17 probes. Other cases require all 49.</p>
+<p>If a single error is most likely at one position, save that position for last. With three announced error distributions, this policy spent 14,430 probes on 300 reports. The best fixed choice spent 14,490. These are logical inspections after staging the bits separately. They do not measure elapsed time.</p>
+<p><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/probes.md">Proofs and assumptions</a> &middot; <a href="/last-bit.html">Try the preceding experiment</a></p>
+<h2>Check the evidence</h2>
+<p>The 10 false proposals, 115 guest losses and six alternating runs account for 131 trials. An <a href="https://github.com/freecomputation/theseus/blob/main/relay/audit.py">independent Python audit</a> reconstructs the expected report and disk digests from the inputs. The <a href="https://github.com/freecomputation/theseus/actions/runs/53213257755">recorded QEMU run</a> also tested both decoders on every single and double bit flip of the first reference frame.</p>
+</main>
+<footer><a href="/#experiment-37">Research index</a> &middot; <a href="/papers/continuity.pdf">The Mathematics of Computational Continuity (PDF)</a></footer>
+</body></html>
