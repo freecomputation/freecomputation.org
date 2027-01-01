@@ -11,6 +11,8 @@ How much must a machine remember to keep a computation running when its parts ch
 - [The 2n + 1 bound](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-8.md) For a ring of n clients with n ≥ 3, the hardest pair of histories can require 2n + 1 commands to tell apart under restricted failure reports. With standard reports, three suffice.
 - [Counting the states of a cyclic arbiter](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/ring-counting.md) A recurrence counts reachable configurations and distinct future behaviors in one pass over the clients.
 - [Independent actions and memory](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/independence.md) For six updates before a final observation, the sharp minimum is eight states in a chain and 65 for six independent actions under the theorem’s test-selection rule.
+- [Deriving the state a handoff needs](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/synthesis.md) A Rust compiler groups reachable states by their future replies. For the same two-client arbiter, compact replies require seven bits and detailed replies require eight.
+- [Generating the handoff code](https://github.com/freecomputation/arbiter-synthesis/blob/main/results/synthesis.md) Five finite protocols produced Rust encoders, decoders and examples that distinguish each pair of behaviors. The eight-sector disk model needs three bits.
 
 - [Resource bundles](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-2.md)
 - [Outstanding grants](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-3.md)
@@ -24,6 +26,11 @@ How much must a machine remember to keep a computation running when its parts ch
 - [Selected proofs in Lean](https://github.com/freecomputation/arbiter-synthesis/tree/main/proofs)
 - [Verification record](https://github.com/freecomputation/arbiter-synthesis/blob/main/results/verification.md)
 - [Rust independence checker](https://github.com/freecomputation/arbiter-synthesis/blob/main/research/independence.rs)
+- [Compiler source](https://github.com/freecomputation/arbiter-synthesis/blob/main/src/bin/handoff.rs)
+- [Disk specification](https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/rotor.mealy)
+- [Disk certificate](https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/generated/rotor.txt)
+- [Generated Rust](https://github.com/freecomputation/arbiter-synthesis/blob/main/synthesis/generated/rotor.rs)
+- [Compiler test output](https://github.com/freecomputation/arbiter-synthesis/blob/main/results/synthesis.txt)
 
 ### Computational continuity
 
@@ -32,6 +39,9 @@ How much must a machine remember to keep a computation running when its parts ch
 - [Repeated processor ownership](https://github.com/freecomputation/theseus/tree/main/repeat) Eight two-processor QEMU boots completed 800 slices of work. Two trials rejected 198 delayed attempts while newer work was available.
 - [The minimum data for an unfinished write](https://github.com/freecomputation/theseus/tree/main/pending) With 512 bytes written, a known position and an intact disk, a new process finished a 4,096-byte write using the remaining 3,584 bytes.
 - [Recovering the position of an unfinished write](https://github.com/freecomputation/theseus/tree/main/recovery) For seven possible stopping points, exact resumption costs just one extra bit beyond the largest unwritten payload when the layout is flexible.
+- [TCP continuity with a smaller handoff](https://github.com/freecomputation/theseus/tree/main/minimal-tcp) For one bounded endpoint with the application context available, 22 bytes carry the necessary TCP information. Two live trials each kept one connection through 100 changes using a 338-byte control record.
+- [When replacement preserves every report](https://github.com/freecomputation/theseus/tree/main/equivalence) A Lean proof compares the reports of a two-task model with and without changes of owner. Recovering the generation, stream word and disk position across 100 possible boundaries takes 42 bits without outside information.
+- [Replacing the coordinator, scheduler, memory manager and drivers](https://github.com/freecomputation/theseus/tree/main/exchange) Two Rust kernels exchanged control 100 times per run in QEMU. Four runs matched both uninterrupted kernels on all 101 reports and every disk image. The compact frame carried 42 bits of state in 16 bytes including checks and padding.
 
 - [Guest replacement](https://github.com/freecomputation/theseus/blob/main/docs/swap.md)
 - [Native execution](https://github.com/freecomputation/theseus/tree/main/native)
@@ -46,6 +56,14 @@ How much must a machine remember to keep a computation running when its parts ch
 - [Warm and cold handoffs](https://github.com/freecomputation/theseus/tree/main/relay)
 - [Three-kernel demonstration](https://github.com/freecomputation/theseus/tree/main/demo)
 - [Recovery measurements](https://github.com/freecomputation/theseus/blob/main/recovery/results.csv)
+- [Experiments 23–27](https://github.com/freecomputation/theseus/blob/main/exchange/record.md)
+- [Live TCP capture](https://github.com/freecomputation/theseus/tree/main/minimal-tcp/results/live)
+- [Equivalence proof](https://github.com/freecomputation/theseus/blob/main/equivalence/Simulation.lean)
+- [State bounds](https://github.com/freecomputation/theseus/blob/main/equivalence/Private.lean)
+- [Rust model checks](https://github.com/freecomputation/theseus/blob/main/equivalence/results.txt)
+- [Kernel source](https://github.com/freecomputation/theseus/blob/main/exchange/kernel.rs)
+- [Observed reports](https://github.com/freecomputation/theseus/blob/main/exchange/results.csv)
+- [Exchange test log](https://github.com/freecomputation/theseus/blob/main/exchange/results.txt)
 
 ## Papers
 
