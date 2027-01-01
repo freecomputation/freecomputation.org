@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the successor hand off again? | Free Computation</title>
+<meta name="description" content="A receiver can answer every question it will ever face and still lack the information needed by its replacement.">
+<link rel="canonical" href="https://freecomputation.org/delegation.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+fieldset {border:1px solid #888; min-width:0; margin:1em 0; padding:.65em;}
+select {display:block; max-width:100%; font:inherit; margin:.25em 0 .6em; padding:.15em;}
+code {font: .88em monospace; overflow-wrap:anywhere}
+details {margin-top:.8em}
+@media(max-width:480px){body{margin-top:1em;padding:0 .75em}table{font-size:.9em} fieldset{padding:.45em} td,th{padding:.3em .12em}}
+input[type=range] {width:100%;margin:.5em 0 1em;accent-color:#0000bb}
+#bits {display:flex;gap:2px;margin:1em 0}
+#bits span {border:1px solid #555;flex:1;text-align:center;font-family:monospace;padding:.4em 0}
+.keep {color:white;background:#0000aa}
+#bits span:nth-child(1){margin-right:.5em}
+@media print {.keep{color:black;text-decoration:underline}}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiments 44–45 &middot; 1 January 2027</header>
+<main>
+<h1>Can the successor hand off again?</h1>
+<p><strong>A receiver can answer every question it will ever face and still lack the information needed by its replacement.</strong></p>
+<p>Consider a machine holding three bits. It might hold <code>000</code> or <code>010</code>. Its first replacement only has to track whether an even or odd number of changes have happened. Both histories give it the same answer. It knows the first bit was zero in both cases.</p>
+<p>Now push a zero in from the right, shifting every bit one place to the left. Send the work to a reader who can see the last two bits and must report the first.</p>
+<table>
+<thead><tr><th scope="col">Before</th><th scope="col">After</th><th scope="col">Reader sees</th><th scope="col">Must report</th></tr></thead>
+<tbody><tr><td><code>000</code></td><td><code>000</code></td><td><code>00</code></td><td>0</td></tr>
+<tr><td><code>010</code></td><td><code>100</code></td><td><code>00</code></td><td>1</td></tr></tbody></table>
+<p>The first replacement tracked parity perfectly. It lost the middle bit. No message it writes now, however long, can tell the reader which answer is right.</p>
+<p><a href="https://github.com/freecomputation/theseus/tree/main/continuity">Source and reproduction</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/theory.md">Proofs</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/results.txt">Trial record</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53219385523">QEMU replay</a></p>
+<h2 id="shift">How much must the first machine send?</h2>
+<p>In this example the sender writes one message before it knows the receiver. One receiver tracks parity. Another reports the first bit. A third predicts whether a request should be granted using both facts. The last two receivers get a fresh reading of all register bits except the first when they take over.</p>
+<p>For one handoff, two bits suffice. Send parity and the first bit. If the parity tracker can pass the work on later, each additional permitted shift costs one more bit until the message contains the full state.</p>
+<fieldset id="lab" hidden>
+<legend>Explore the exact minimum</legend>
+<label for="width">Register width &middot; <strong id="m"></strong></label>
+<input type="range" id="width" min="1" max="16" value="8" step="1">
+<label for="budget">Maximum shifts before the last handoff &middot; <strong id="t"></strong></label>
+<input type="range" id="budget" min="0" max="16" value="2" step="1">
+<div id="bits" aria-hidden="true"></div>
+<p>The blue positions must be carried in this construction. P is the parity bit. Register positions count down to zero.</p>
+<p id="answer" aria-live="polite"></p>
+</fieldset>
+<p>For a register of <em>m</em> bits and at most <em>t</em> shifts before the final handoff, the exact message width is <strong>1 + min(m, t + 1)</strong> bits. With eight register bits and two shifts the sender needs four bits. With unlimited shifts it needs nine. The external reading and the transport are accounted for separately.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/continuity/relay-bound.md">Why a different encoding cannot beat this bound</a></p>
+<h2 id="single">Experiment 44. One handoff</h2>
+<p>The compiler starts with a complete finite model, the replies each possible receiver owes and the information it already has. For any two states, it asks whether a receiver could see identical evidence yet owe different answers. If so, those states need different messages.</p>
+<p>For a five-position pointer, every receiver is uncertain about at most two positions. A sender who knows the receiver can resolve that doubt with one bit. A sender who must prepare for all five receivers needs three messages. The compiler rejected every one of the 32 possible binary encodings.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/continuity/examples/refutation.json">Inspect a failing example</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/check.py">Check a certificate</a></p>
+<h2 id="repeat">Experiment 45. A chain of replacements</h2>
+<p>A successor may know that the machine is in one of several states. When asked to pass the work on, it must be able to give one message valid for <em>every</em> remaining possibility. The compiler tracks those sets through the commands and checks which messages can be reused.</p>
+<table>
+<thead><tr><th scope="col">Model</th><th scope="col">One handoff</th><th scope="col">Repeatable handoffs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pointer</th><td>3 messages</td><td>3 messages</td></tr>
+<tr><th scope="row">Three-bit register and parity</th><td>4</td><td>16</td></tr>
+<tr><th scope="row">Four-state path</th><td>2</td><td>3</td></tr>
+<tr><th scope="row">Five-state path</th><td>3</td><td>4</td></tr>
+<tr><th scope="row">Index and sign, three indices</th><td>2</td><td>6</td></tr>
+</tbody></table>
+<p>The last row belongs to a family where the gap can grow without bound. A state consists of an index and a bit. One receiver already knows the index and needs the bit. Another receiver always replies zero but can receive commands that move the index or flip the bit only at a particular index.</p>
+<p>One bit always suffices for one handoff. For repeated handoffs the minimum grows to twice the number of indices in distinct messages. Even after tracing all future commands, checking which <em>pairs</em> conflict misses this cost. The <a href="https://github.com/freecomputation/theseus/blob/main/continuity/theory.md">proof</a> counts the different sets of possibilities that a single message must cover.</p>
+<h2>What ran in QEMU?</h2>
+<p>Generated tables ran in the Theseus Rust kernel and a Linux C program as PID 1. The harness checked 7,368 installations and 9,928 receiver commands, including ten chains of 512 transfers each. Both directions reproduced the missing-middle-bit example above.</p>
+<p>The bit counts measure the information a label must carry. The test uses byte-sized fields transmitted in hexadecimal. The harness supplies the specified side information. Predicting a permission decision does not enforce exclusive access to a device. The proofs assume finite deterministic machines and exact observations.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/continuity/test45.py">Independent enumeration</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/live.py">Live tests</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/continuity">Build instructions</a></p>
+</main>
+<footer><a href="/journal.html">Previous experiment</a> &middot; <a href="/#experiment-44">Research index</a></footer>
+<script>
+const get=id=>document.getElementById(id);
+function redraw(){
+  const m=Number(get('width').value),t=Number(get('budget').value);
+  const d=Math.min(m,t+1);
+  get('m').textContent=m+(m===1?' bit':' bits');
+  get('t').textContent=t;
+  const slots=get('bits');
+  slots.replaceChildren();
+  for(let i=0;i<=m;i++){
+    const bit=document.createElement('span');
+    bit.textContent=i===0?'P':String(m-i);
+    if(i<=d)bit.className='keep';
+    slots.appendChild(bit);
+  }
+  get('answer').textContent='The first message needs '+(1+d)+' bits. '+(m===d?'All register bits must survive.':'The bottom '+(m-d)+(m-d===1?' bit can':' bits can')+' be omitted.');
+}
+for(const id of ['width','budget'])get(id).addEventListener('input',redraw);
+redraw();
+get('lab').hidden=false;
+</script>
+</body></html>
