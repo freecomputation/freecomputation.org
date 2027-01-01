@@ -92,6 +92,8 @@ footer { font-size: .9em; }
 <dd>A Lean proof compares the reports of a two-task model with and without changes of owner. Recovering the generation, stream word and disk position across 100 possible boundaries takes 42 bits without outside information.</dd>
 <dt><a href="https://github.com/freecomputation/theseus/tree/main/exchange">Replacing the coordinator, scheduler, memory manager and drivers</a></dt>
 <dd>Two Rust kernels exchanged control 100 times per run in QEMU. Four runs matched both uninterrupted kernels on all 101 reports and every disk image. The compact frame carried 42 bits of state in 16 bytes including checks and padding.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/blob/main/residual.md">Experiment 28. What can a successor recover from disk?</a></dt>
+<dd>At all 100 handoffs, two different requests could write identical bytes and leave different stream reports. Given the previous checkpoint, the command and the completed write, the decoder needed 22 to 32 extra bits per request in the replay. <a href="https://github.com/freecomputation/theseus/blob/main/exchange/residual.csv">Alternate requests</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53194520699">Verification</a></dd>
 </dl>
 <details>
 <summary>Evidence, earlier theseus experiments and boot instructions</summary>
