@@ -20,14 +20,16 @@ function probe() {
     document.querySelectorAll('details').forEach(x => x.open = true);
     check(document.documentElement.scrollWidth <= w);
     check(a.every(x => [...x.getClientRects()].every(r => r.x >= 0 && r.right <= w+1)));
-    document.body.setAttribute('data-passed', w+'px-'+a.length+'links');
+    window.parent.document.body.setAttribute('data-passed', w+'px-'+a.length+'links');
 }
 const src = readFileSync('index.html','utf8');
 if (/<script|<iframe|<object/i.test(src)) throw Error('Expected static HTML');
 const tmp = process.env.RUNNER_TEMP+'/check.html';
-writeFileSync(tmp,src.replace('</body>','<script>('+probe.toString()+')()</script></body>'));
+const probed = src.replace('</body>', '<script>('+probe.toString()+')()</script></body>');
+const literal=probed.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 for (const width of [340,390,768,1366]){
-    const dom=execFileSync('google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--hide-scrollbars','--window-size='+width+',860','--dump-dom',pathToFileURL(tmp).href],{encoding:'utf8',timeout:25000});
+    writeFileSync(tmp,'<!doctype html><body><iframe style="border:none;width:'+width+'px;height:860px" srcdoc="'+literal+'"></iframe></body>');
+    const dom=execFileSync('google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--hide-scrollbars','--window-size=1500,1000','--log-level=3','--dump-dom',pathToFileURL(tmp).href],{encoding:'utf8',timeout:25000});
     const result=dom.match(/data-passed="([^"]+)"/);
     if(!result || !result[1].startsWith(width+'px-')) throw Error('layout '+width+': '+(result?.[1]||'failed'));
     console.log('PASS',result[1]);
