@@ -10,13 +10,13 @@ How much must a machine remember to keep a computation running when its parts ch
 
 Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.
 
-[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-34)
+[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-35)
 
 ### How much does a fault-tolerant handoff cost?
 
-[Read the supplement](https://freecomputation.org/papers/handoffs.pdf) · Free Computation · 1 January 2027 · 4 pages
+[Read the supplement](https://freecomputation.org/papers/handoffs.pdf) · Free Computation · 1 January 2027 · 6 pages
 
-A receiver can be wrong about which kernel started the run. In 600 live handoffs, six bytes of transmitted state were enough to correct that mistake. The same checks caught a wrong estimate combined with a damaged bit.
+One flipped message bit and a wrong starting assumption can occur at the same handoff. Six bytes corrected both faults together. A 49th bit lets the receiver reject every two-bit message error as well.
 
 ### Arbitration and memory
 
@@ -63,6 +63,7 @@ A receiver can be wrong about which kernel started the run. In 600 live handoffs
 - [Experiment 32. Correcting a live handoff in six bytes](https://github.com/freecomputation/theseus/blob/main/shield.md) The kernels completed 600 clean handoffs and corrected 600 single-bit faults. They used no prior checkpoint or recovery read. Flipping two check bits caused all 100 subsequent reports to diverge even though the sum reached 500,500. [Proof](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/protected.md) · [Independent check](https://github.com/freecomputation/arbiter-synthesis/blob/main/research/protected.py) · [53-boot results](https://github.com/freecomputation/theseus/blob/main/shield-results.txt) · [QEMU verification](https://github.com/freecomputation/theseus/actions/runs/53201297161)
 - [Experiment 33. What the starting kernel tells its successor](https://github.com/freecomputation/theseus/blob/main/phase.md) Correcting one bit and rejecting every pair requires 49 bits without a starting-order hint. With a trusted start and strict alternation, 48 suffice. Both formats matched the reference in 2,400 handoffs. In a separate control, the wrong starting identity produced the same final sum after 100 requests instead of 101. [Proof](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/phase.md) · [Independent check](https://github.com/freecomputation/arbiter-synthesis/blob/main/research/phase.py) · [83-boot results](https://github.com/freecomputation/theseus/blob/main/phase-results.txt) · [QEMU verification](https://github.com/freecomputation/theseus/actions/runs/53201791645)
 - [Experiment 34. Correcting a mistaken assumption in the receiver](https://github.com/freecomputation/theseus/blob/main/side.md) The sender includes the generation’s odd or even value in the checks. The receiver supplies its own estimate of that bit. Across 1,800 handoffs the kernels matched every reference report and disk image, including 600 repairs to the frame and 600 repairs to the estimate. A wrong estimate and a flipped bit together caused rejection. [Proof and general distance condition](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/side-bit.md) · [Independent check](https://github.com/freecomputation/arbiter-synthesis/blob/main/research/side_bit.py) · [104-boot results](https://github.com/freecomputation/theseus/blob/main/side-results.txt) · [QEMU verification](https://github.com/freecomputation/theseus/actions/runs/53202920263)
+- [Experiment 35. When both the receiver and its message are wrong](https://github.com/freecomputation/theseus/blob/main/split.md) The two kernels recovered 1,200 handoffs with both faults present, 600 at each width. In a separate six-byte control, two flipped bits reproduced the entire wrong trace from Experiment 33. With the extra bit the receiver rejected the damaged pair before the next request. [Proof and exact bounds](https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/split.md) · [Independent check](https://github.com/freecomputation/arbiter-synthesis/blob/main/research/split.py) · [144-boot results](https://github.com/freecomputation/theseus/blob/main/split-results.txt) · [QEMU verification](https://github.com/freecomputation/theseus/actions/runs/53205492093)
 - [Can discrete memory have a continuum of rates?](https://github.com/freecomputation/theseus/blob/main/continuum.md) Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. [Finite checks](https://github.com/freecomputation/theseus/blob/main/exchange/rates.py) · [Measurements](https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt)
 
 - [Guest replacement](https://github.com/freecomputation/theseus/blob/main/docs/swap.md)
@@ -90,7 +91,7 @@ A receiver can be wrong about which kernel started the run. In 600 live handoffs
 ## Papers
 
 - [The Mathematics of Computational Continuity](https://freecomputation.org/papers/continuity.pdf)
-- [How much does a fault-tolerant handoff cost?](https://freecomputation.org/papers/handoffs.pdf) Supplement covering Experiments 32 through 34.
+- [How much does a fault-tolerant handoff cost?](https://freecomputation.org/papers/handoffs.pdf) Supplement covering Experiments 32 through 35.
 - [Minimum State for Arbitration and Outstanding Ownership Under Changing Admission](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/minimum-state.pdf)
 - [When Does a Spent Client Still Matter?](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/cyclic-arbitration.pdf)
 - [Memory After Authority Expires](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/retention.pdf)
