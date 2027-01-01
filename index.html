@@ -4,15 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Computation</title>
-<meta name="description" content="Recent work on NetBSD-CS, USB Wi-Fi and NetBSD development tools. Project notes and source code from Free Computation.">
+<meta name="description" content="Free Computation research on arbitration, memory after authority expires and computation across operating system replacement. Papers, measurements and source code.">
 <link rel="canonical" href="https://freecomputation.org/">
 <style>
-body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; }
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
 a { color: #0000bb; }
 a:visited { color: #551a8b; }
-h1, h2 { line-height: 1.15; }
+h1, h2, h3 { line-height: 1.15; }
 h1 { font-size: 1.9em; margin-bottom: .35em; }
-h2 { font-size: 1.3em; margin: 1.35em 0 .45em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
 p { margin: .7em 0; }
 hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
 footer { font-size: .9em; }
@@ -22,32 +31,109 @@ footer { font-size: .9em; }
 <body>
 <header>
 <h1>Free Computation</h1>
-<p>Recent work on operating systems, device drivers and development tools.</p>
+<p>How much must a machine remember to keep a computation running when its parts change?</p>
+<nav aria-label="Sections"><a href="#research">Research</a> &middot; <a href="#papers">Papers</a> &middot; <a href="#projects">Projects</a></nav>
 </header>
-<main id="projects">
-<h2>lc &mdash; Linux Communicator</h2>
+<main>
+<section id="research" aria-labelledby="research-title">
+<h2 id="research-title">Research</h2>
+<h3>Arbitration and memory</h3>
+<dl>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-1.md">When is arbitration necessary?</a></dt>
+<dd>If two clients each see only their own request, they need coordination to guarantee both exclusive use and immediate service.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/retention.md">Memory after authority expires</a></dt>
+<dd>A permission can run out and still affect a later decision. We bound how long that effect can stay hidden when a controller can only delete information from a record.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-8.md">The 2n + 1 bound</a></dt>
+<dd>For a ring of n clients with n ≥ 3, the hardest pair of histories can require 2n + 1 commands to tell apart under restricted failure reports. With standard reports, three suffice.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/ring-counting.md">Counting the states of a cyclic arbiter</a></dt>
+<dd>A recurrence counts reachable configurations and distinct future behaviors in one pass over the clients.</dd>
+<dt><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/independence.md">Independent actions and memory</a></dt>
+<dd>For six updates before a final observation, the sharp minimum is eight states in a chain and 65 for six independent actions under the theorem’s test-selection rule.</dd>
+</dl>
+<details>
+<summary>Related proofs, experiments and verification</summary>
+<p><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-2.md">Resource bundles</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-3.md">Outstanding grants</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-4.md">Failure and recovery</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-5.md">Independent arbiters</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-6.md">Hardware synthesis</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/milestone-7.md">Persistent state</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/minimum-state.md">Two-client minimum state</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/contest-distance.md">When two contested grants are necessary</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/cyclic-priority.md">Review of prior work</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/tree/main/proofs">Selected proofs in Lean</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/results/verification.md">Verification record</a> &middot;
+<a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/research/independence.rs">Rust independence checker</a></p>
+</details>
+<h3>Computational continuity</h3>
+<dl>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/capstone">Continuity across kernel replacement</a></dt>
+<dd>Two builds of a research operating system exchanged control 100 times in one virtual machine. A client received 101 ordered reports over one TCP connection.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/reclaim">Reusing the processor and memory after Linux halts</a></dt>
+<dd>In a separate experiment, theseus restarted the virtual processor that ran Linux, cleared and checked 255 MiB of guest memory, then reused 165 pages.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/repeat">Repeated processor ownership</a></dt>
+<dd>Eight two-processor QEMU boots completed 800 slices of work. Two trials rejected 198 delayed attempts while newer work was available.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/pending">The minimum data for an unfinished write</a></dt>
+<dd>With 512 bytes written, a known position and an intact disk, a new process finished a 4,096-byte write using the remaining 3,584 bytes.</dd>
+<dt><a href="https://github.com/freecomputation/theseus/tree/main/recovery">Recovering the position of an unfinished write</a></dt>
+<dd>For seven possible stopping points, exact resumption costs just one extra bit beyond the largest unwritten payload when the layout is flexible.</dd>
+</dl>
+<details>
+<summary>Earlier theseus experiments and boot instructions</summary>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/docs/swap.md">Guest replacement</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/native">Native execution</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/flight">TCP with data in flight</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/retirecpu">Linux retirement</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/rejoin">Processor reuse</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/autonomous">Guest-controlled handoff</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/bridge">Linux, theseus and NetBSD</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/quorum">Recovery on the restarted processor</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/fence">Startup failure and late arrival</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/boot">Booting in QEMU</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/relay">Warm and cold handoffs</a> &middot;
+<a href="https://github.com/freecomputation/theseus/tree/main/demo">Three-kernel demonstration</a> &middot;
+<a href="https://github.com/freecomputation/theseus/blob/main/recovery/results.csv">Recovery measurements</a></p>
+</details>
+</section>
+<section id="papers" aria-labelledby="papers-title">
+<h2 id="papers-title">Papers</h2>
+<p>Three research preprints and an engineering report from Free Computation.</p>
+<ul>
+<li><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/minimum-state.pdf">Minimum State for Arbitration and Outstanding Ownership Under Changing Admission</a> (PDF)</li>
+<li><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/cyclic-arbitration.pdf">When Does a Spent Client Still Matter?</a> (PDF)</li>
+<li><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/retention.pdf">Memory After Authority Expires</a> (PDF)</li>
+<li><a href="https://github.com/freecomputation/theseus/blob/main/quorum/Theseus.pdf">Theseus engineering paper through Experiment 19</a> (PDF)</li>
+</ul>
+</section>
+<section id="projects" aria-labelledby="projects-title">
+<h2 id="projects-title">Projects</h2>
+<h3 id="arbiter-synthesis">arbiter-synthesis &mdash; arbitration and retained state</h3>
+<p>When must independent computations coordinate? This Rust project builds and checks arbiters, counts the states their behavior requires and tests which permissions still matter after they expire.</p>
+<p><a href="https://github.com/freecomputation/arbiter-synthesis">arbiter-synthesis repository</a> &middot; <a href="https://github.com/freecomputation/arbiter-synthesis/tree/main/paper">Preprints and sources</a> &middot; <a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/results/independence.md">Independence checks</a></p>
+<h3>lc &mdash; Linux Communicator</h3>
 <p>Linux Communicator is an experimental tool for running Linux commands from BSD systems. The first version supports cat, echo, uname and wc through a running Linux guest.</p>
 <p>For example, <code>lc run wc -l</code> sends text to the guest and prints the line count in your BSD terminal.</p>
 <p><a href="https://github.com/freecomputation/lc">Linux Communicator repository</a></p>
-<h2>mt7921u &mdash; USB Wi-Fi driver</h2>
+<h3>mt7921u &mdash; USB Wi-Fi driver</h3>
 <p>We wrote an experimental driver for the MediaTek MT7921AU in the NETGEAR Nighthawk A8000. With the adapter left plugged in, our test machine reconnected to Wi-Fi after a reboot. This test used a custom kernel.</p>
 <p><a href="https://github.com/freecomputation/mt7921u">mt7921u source and test notes</a></p>
-<h2>NetBSD-CS &mdash; Computer science workstation</h2>
+<h3>NetBSD-CS &mdash; Computer science workstation</h3>
 <p>Our workstation project brings together the Window Maker desktop, programming languages and mathematics tools for studying computer science. The repository documents the workstation setup and our changes to Window Maker.</p>
 <p><a href="https://github.com/freecomputation/netbsd-cs">NetBSD-CS source</a></p>
-<h2>Codex CLI for NetBSD</h2>
+<h3>Codex CLI for NetBSD</h3>
 <p>Our independent port of the OpenAI Codex CLI builds on NetBSD 11.1/amd64 with the native Rust toolchain. It produces an installable package and a standalone archive.</p>
 <p>This experimental port has no command sandbox. Test it as a regular user in a disposable virtual machine.</p>
 <p><a href="https://github.com/freecomputation/codex-netbsd">codex-netbsd source</a> &middot; <a href="https://github.com/freecomputation/codex-netbsd/blob/main/USAGE.md">Usage guide</a></p>
-<h2>theseus-ccm &mdash; Continuous Computation Machine</h2>
+<h3>theseus-ccm &mdash; Continuous Computation Machine</h3>
 <p>Can a computation outlive the machine that started it? In our first experiment, a NetBSD guest resumed a program from a 136-byte checkpoint saved by a Linux guest. Both systems produced identical final states.</p>
 <p><a href="https://github.com/freecomputation/theseus-ccm">theseus-ccm repository</a> &middot; <a href="/downloads/theseus-ccm-core.png" download="theseus-ccm-core.png">Download the code poster (PNG, 627 KB)</a></p>
-<h2>theseus-csm &mdash; continuous systems machine</h2>
+<h3>theseus-csm &mdash; continuous systems machine</h3>
 <p>“A computation can outlive the kernel that started it.” In our tests, a native amd64 task paused at checkpoints and resumed on alternating Linux and NetBSD guests. Its final state matched an uninterrupted run.</p>
 <p><a href="https://github.com/freecomputation/theseus-csm">theseus-csm repository</a> &middot; <a href="/downloads/theseus-csm-quote.png" download="theseus-csm-quote.png">Download the quote card (PNG, 792 KB)</a></p>
-<h2>theseus &mdash; guest operating system replacement</h2>
+<h3>theseus &mdash; guest operating system replacement</h3>
 <p>“A computation can outlive the operating system that started it.” In one virtual machine, a compression job paused at checkpoints and resumed across five handoffs between Linux and NetBSD. Its output matched an uninterrupted run byte for byte.</p>
 <p><a href="https://github.com/freecomputation/theseus">theseus repository</a> &middot; <a href="/downloads/theseus-quote.png" download="theseus-quote.png">Download the quote card (PNG, 840 KB)</a></p>
+</section>
 </main>
 <hr>
 <footer>Free Computation &middot; <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (site text)</footer>
