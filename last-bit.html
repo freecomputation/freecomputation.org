@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When must the receiver read the last bit? · Free Computation</title>
+<link rel="canonical" href="https://freecomputation.org/last-bit.html">
+<style>
+body{margin:2em auto 4em;max-width:41em;padding:0 1em;font:19px/1.48 Georgia,serif;color:#14202a;background:white}
+h1,h2{line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(1.8em,5vw,2.25em);margin:.45em 0}
+h2{font-size:1.35em;margin-top:1.4em}
+a{color:#004991}
+nav,small,button,footer{font: .83rem/1.5 system-ui,sans-serif}
+nav{display:flex;justify-content:space-between;border-bottom:1px solid;padding:.6em 0}
+nav a{font-weight:bold}
+button{color:inherit;cursor:pointer;background:white;padding:.5em;border:1px solid #98a7ac;border-radius:3px;min-height:38px}
+button:hover{border-color:#14202a;background:#e8f4f3}
+button:focus-visible{outline:3px solid #007789;outline-offset:1px}
+button[aria-pressed=true]{background:#8b311c;color:white}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#grid button{font:15px/1.2 monospace;padding:0;min-width:0}
+#grid button:last-child{grid-column:1/3}
+#grid small{grid-column:3/9;align-self:center}
+section{border-block:1px solid #99a5ac;padding:1em 0;margin:1.4em 0}
+.presets{display:flex;flex-wrap:wrap;gap:.4em;margin:0 0 .9em}
+output{display:block;padding:1em;background:#eef6f5;margin-top:.9em}
+output strong{color:#005751;display:block}
+code{font-size:.84em;white-space:nowrap}
+footer{border-top:1px solid #999;padding:1em 0}
+@media(max-width:440px){body{font-size:17px}#grid button{min-height:42px}}
+</style>
+</head>
+<body>
+<nav><a href="/#research">Free Computation</a><span>Experiment 36 · 1 January 2027</span></nav>
+<main>
+<h1>When must the receiver read the last bit?</h1>
+<p>Two kernels exchange a message. The sender writes 49 bits. The receiver can tell what to do with the first 48 if the message arrives intact. A possible repair is what makes the last bit necessary.</p>
+<p>Try the first handoff from Theseus. The sender reports generation 1, cursor 1 and stream <code>e2786274</code>. The receiver mistakenly expects an even generation. Its job is to recover the report after one flipped bit and refuse to continue after two.</p>
+<section id="trial" hidden aria-label="Handoff simulator">
+<p style="margin-top:0">Select up to two bit positions to flip. Select a position again to restore it.</p>
+<div class="presets">
+<button data-set="">Reset</button><button data-set="49">Last bit only</button>
+<button data-set="3">One error</button><button data-set="3,49">Add the last bit to 3</button>
+<button data-set="1,2">Two check bits</button><button data-set="16,32">Replay the collision</button>
+</div>
+<div id="grid"></div>
+<output aria-live="polite" id="answer"></output>
+<small>Each row contains one byte, least significant position first. Highlighted positions are flipped. This browser model uses the six parity checks from the mathematical proof.</small>
+</section>
+<noscript>Enable JavaScript to flip bits, or follow the worked example below.</noscript>
+<h2>One prefix, opposite decisions</h2>
+<p>Flip position 3. The receiver can repair it. Now flip 49 as well. The first six bytes are identical in both cases, but the second message must be refused. A receiver that skips the final read cannot meet both requirements.</p>
+<p>In contrast, flip only position 49. The first six bytes already identify the correct report. Reading more would reveal a fault without changing the answer. This shortcut works because the required output is the restored computation. A diagnostic tool that must locate every fault has a different job.</p>
+<h2>Why this rule is exact</h2>
+<p>Any two legal messages differ in at least four positions. Removing the last bit leaves at least three differences. Among the first 48 bits, at most one legal prefix can lie within one flip of the received value.</p>
+<ul>
+<li><b>Exact match.</b> Return that report. Either value of bit 49 permits recovery.</li>
+<li><b>One flip away.</b> Read bit 49. It distinguishes correction from refusal.</li>
+<li><b>Farther away.</b> Refuse. Neither last bit can make the message correctable.</li>
+</ul>
+<p>This argument works for any binary code with minimum distance four, after any fixed choice of the coordinate to inspect last.</p>
+<h2>What the running kernels did</h2>
+<p>In 600 handoffs with intact messages and the wrong starting assumption, the receiver skipped all 600 final reads. In another 600 with a flipped bit at every handoff, it read byte seven 588 times. The other 12 flips landed on the last bit itself. All reports and disk images matched the uninterrupted runs.</p>
+<p>The sender always wrote seven bytes. These measurements count explicit receiver loads in a single-CPU QEMU guest. They establish no speedup or reduction in cache traffic. Only 49 bits carry information. The seven padding bits are outside the fault model.</p>
+</main>
+<footer><a href="https://github.com/freecomputation/theseus/blob/main/lazy.md">Live experiment</a> · <a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/docs/lazy.md">Proof</a> · <a href="https://github.com/freecomputation/theseus/blob/main/lazy-results.txt">QEMU record</a> · <a href="/papers/handoffs.pdf">Experiments 32–35</a></footer>
+<script>
+const sent=[0xa3,0x27,0x0c,0x4f,0x38,0x80,1];
+function decode(bytes){
+  const bit=i=>bytes[(i-1)>>3]>>((i-1)%8)&1;
+  let check=0, odd=0;
+  for(let i=1;i<=48;i++)if(bit(i)){check^=i===48?48:i^48;odd^=1}
+  if(check>0 && check<16)return [false,'The prefix has no single-bit repair.'];
+  const pos=check===48?48:check?check^48:0;
+  if(pos)odd^=1;
+  let rank=0;
+  for(let i=47;i>=3;i--)if(i&(i-1))rank=2*rank+(bit(i)^(i===pos));
+  let index=Math.floor(rank/2**32),g=odd?1:2;
+  while(g<=100 && index>=Math.min(g+1,8)){index-=Math.min(g+1,8);g+=2}
+  if(g>100)return [false,'The repaired prefix has no legal generation and cursor.'];
+  if(pos && bit(49)!==odd)return [true,'Bit 49 rules out the proposed repair at position '+pos+'.'];
+  return [!!pos,(pos?'Repair position '+pos+'. ':'The prefix is intact. '),g,(g+index)%8,(rank>>>0).toString(16).padStart(8,'0')];
+}
+const grid=document.querySelector('#grid'),answer=document.querySelector('#answer');
+let flips=[];
+function render(){
+  const bytes=sent.slice();
+  for(const i of flips)bytes[(i-1)>>3]^=1<<((i-1)%8);
+  for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed',String(flips.includes(+b.textContent)));
+  const [read,note,g,c,s]=decode(bytes);
+  const title=document.createElement('strong');
+  title.textContent=(read?'Read byte seven':'Skip byte seven')+' · '+(g?'Resume':'Refuse');
+  const wire=document.createElement('code');
+  wire.textContent=bytes.slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join(' ')+(read?' | '+bytes[6]:' | ?');
+  answer.replaceChildren(title,wire,document.createElement('br'),note+(g?'Generation '+g+', cursor '+c+', stream '+s+'.':''));
+}
+for(let i=1;i<=49;i++){
+  const b=document.createElement('button');
+  b.textContent=i;b.setAttribute('aria-label','Flip position '+i);
+  b.onclick=()=>{
+    if(flips.includes(i))flips=flips.filter(x=>x!==i);
+    else if(flips.length<2)flips.push(i);
+    else {render();answer.append(' Restore a highlighted bit first.');return}
+    render();
+  };
+  grid.append(b);
+}
+const legend=document.createElement('small');
+legend.textContent='Position 49 · generation parity';
+grid.append(legend);
+for(const b of document.querySelectorAll('[data-set]'))b.onclick=()=>{flips=b.dataset.set?b.dataset.set.split(',').map(Number):[];render()};
+render();
+document.querySelector('#trial').hidden=false;
+</script>
+</body></html>
