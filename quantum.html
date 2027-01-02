@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can a qubit improve a handoff? | Free Computation</title>
-<meta name="description" content="Experiment 47 compares the best possible one-bit and one-qubit handoffs after blind updates. Explore the effect of relay count and dephasing.">
+<title>Can a qubit improve one guess? | Free Computation</title>
+<meta name="description" content="Experiment 47 compares a bit and a qubit on one random question. See the mathematical bounds, a failure case and matched simulations.">
 <link rel="canonical" href="https://freecomputation.org/quantum.html">
 <style>
 body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
@@ -58,6 +58,9 @@ details {margin-top:.75em}
   body{margin-top:1em;padding:0 .75em}
   h1{font-size:1.65em}
   table{font-size:.9em}
+  .sample{table-layout:fixed;font-size:.86em}
+  .sample th:first-child{width:32%}
+  .example th:first-child{width:40%}
   fieldset{padding:.45em}
   td,th{padding:.3em .12em}
   .row{grid-template-columns:1fr auto;gap:0 .3em}
@@ -70,16 +73,17 @@ details {margin-top:.75em}
 <body>
 <header><a href="/#research">Free Computation</a> &middot; Experiment 47 &middot; 1 January 2027</header>
 <main>
-<h1>Can a qubit improve a handoff?</h1>
-<p>A sender knows three bits. Two relays change them. A reader asks for one bit, chosen only after the last handoff. How often can the reader answer correctly?</p>
-<p>With one classical bit per handoff, the best possible average is <strong>58.33%</strong>. With one ideal qubit, it is <strong>69.25%</strong>. Neither guarantees the right answer every time.</p>
-<p><a href="/papers/Theseus-Quantum-Relay.pdf">The blind relay (PDF)</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/proof.md">Proof</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt">Software results</a> &middot; <a href="#dephasing">Try dephasing</a> &middot; <a href="#ion">Ion measurements</a></p>
+<h1>Can a qubit improve one guess?</h1>
+<p>A sender knows three bits. Two relays reorder and flip them. Only after the last handoff does the reader learn which bit to report. The trial ends with one guess.</p>
+<p><strong>In this game, an ideal qubit improves average accuracy.</strong> The best one-bit protocol averages <strong>58.33%</strong> across all inputs. With one ideal qubit per link, the optimum is <strong>69.25%</strong>. Neither can guarantee a correct answer.</p>
+<p>This is a mathematical result with software checks. We ran no live quantum job. The test does not establish that a running computation survived replacement or that a classical bit contains extra quantum memory.</p>
+<p><a href="#case">See a failure case</a> &middot; <a href="#dephasing">Try dephasing</a> &middot; <a href="#simulation">Check the simulation</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/proof.md">Proof</a> &middot; <a href="/papers/Theseus-Quantum-Relay.pdf">Research note (PDF)</a></p>
 <h2>What the relay knows</h2>
 <p>Start with <code>010</code>. The first relay swaps the first two positions, then flips the last bit. The correct word is now <code>101</code>. The next relay flips the first bit, giving <code>001</code>. If the reader asks for the last bit, the answer is <code>1</code>.</p>
 <p>Only the sender sees the original word. Each relay gets the incoming message and its own instruction. The reader gets the final message and the position to read. There is no shared entanglement, transcript or side channel. The number of relays is known in advance.</p>
 <p>All eight starting words are equally likely. Each relay independently draws one of 48 equally likely instructions, formed by six orderings and eight choices of which bits to flip. Mathematicians call these signed permutations. The reader draws one of the three positions independently and uniformly. The trial ends after one answer.</p>
-<h2 id="compare">How much survives another relay?</h2>
-<p>With zero relays the sender passes the message straight to the reader. Each extra relay adds a fresh instruction that the reader never sees. Guessing at random gives 50% at every length.</p>
+<h2 id="compare">How does average accuracy change?</h2>
+<p>With zero relays the sender passes the message straight to the reader. Each extra relay adds a fresh instruction that the reader never sees. Random guessing gives 50% at every length. The curves show the mathematical optima averaged over all inputs for each length.</p>
 <fieldset id="length" hidden>
 <legend>Best possible average accuracy</legend>
 <label for="count">Blind relays &nbsp; <strong id="number">2</strong></label>
@@ -114,7 +118,20 @@ details {margin-top:.75em}
 </table>
 </details>
 <p>Why does the qubit help? It can carry a state whose orientation depends on several bits. The relays rotate that state. The reader chooses a measurement axis to match the question. This is a quantum random access code. A single read gives one answer.</p>
-<p><strong>Exact continuity still fails.</strong> Any two different words disagree somewhere. A reader who could always answer correctly at that position could distinguish the two messages perfectly. All eight messages would therefore have to be mutually distinguishable. One unassisted qubit allows only two such states. <a href="/horizon.html">Experiment 46</a> required exact answers. Here we allow errors and optimize the average.</p>
+<h2 id="case">The same word can give different odds</h2>
+<p>Start with <code>000</code>. The first relay does nothing. The second either does nothing or swaps the first two zeros. Ask for the last bit. The correct answer is <code>0</code> either way.</p>
+<table class="example">
+<caption>Chance that the published ideal circuit answers correctly</caption>
+<thead><tr><th scope="col">Relay 2</th><th scope="col">Word</th><th scope="col">Accuracy</th></tr></thead>
+<tbody>
+<tr><th scope="row">Do nothing</th><td>000</td><td>78.87%</td></tr>
+<tr><th scope="row">Swap first two</th><td>000</td><td><strong>21.13%</strong></td></tr>
+</tbody></table>
+<p>The gate used for the swap exchanges two measurement axes and reverses the third. The reader needs that third axis. The classical rule starts by sending the majority bit. Neither instruction flips it, so the reader answers correctly in both cases.</p>
+<p>Across the full game, this particular circuit has the lower probability on <strong>9,216 of 55,296 cases</strong> and the higher one on the other 46,080. Their weighted mean is 69.25%. These are predicted probabilities for fixed inputs. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt">Software checks</a></p>
+<h2>What would a guarantee cost?</h2>
+<p>Any two different words disagree somewhere. If the reader could always answer correctly at that position, the two messages would be perfectly distinguishable. All eight words therefore need mutually distinguishable messages at every link. That takes three classical bits or three unassisted qubits.</p>
+<p><a href="/horizon.html">Experiment 46</a> started with one of six true states for three indices and required correct replies to every future command. This game starts with a whole row of three answers and permits a single guess. The earlier handoff bounds remain unchanged.</p>
 <h2 id="dephasing">What if the qubit loses phase information?</h2>
 <p>Keep the same two-relay circuit and vary its three links. Each slider sets the fraction retained along the X and Y axes of the qubit. The Z component stays intact. A setting of 1 leaves the state unchanged. A setting of 0 removes all phase coherence in the Z basis.</p>
 <fieldset id="noise" hidden>
@@ -134,33 +151,35 @@ details {margin-top:.75em}
 </div>
 </fieldset>
 <p>Dephasing the middle link alone leaves <strong>59.622504%</strong> accuracy. The outer links can still carry coherent states. A score above the one-bit limit therefore cannot tell us that coherence survived the middle handoff.</p>
-<p>Dephasing every link gives <strong>51.069167%</strong>. These figures describe one fixed circuit. A protocol designed for the noise could do better.</p>
+<p>Dephasing every link gives <strong>51.069167%</strong>. These figures describe one fixed circuit. With all links dephased, encoding the optimal classical rule in the Z basis would still give 58.33%.</p>
 <details>
 <summary>Calculate the noise threshold</summary>
 <p>Let <em>a</em>, <em>b</em> and <em>c</em> be the retained fractions in order. The circuit’s average probability of a correct answer is</p>
 <p><code>1/2 + (1 + 2a)(1 + b)(1 + 2c) / (54√3)</code>.</p>
 <p>On each outer link the three axis contributions enter equally. On the middle link the Y contributions cancel on average, leaving Z and X. Setting all three fractions equal and solving for a tie with 7/12 gives approximately <strong>0.602649148</strong>. Above this value the circuit beats the one-bit limit.</p>
 </details>
-<h2 id="ion">Can two histories look the same until the next gate?</h2>
-<p>We checked a related physical question in four published trapped-ion runs. Two preparations used the same three quarter turns in different orders. In the first, a Y turn came before two X turns. In the second, it came after them. The table counts how often the final detector returned <code>1</code>.</p>
-<table>
-<caption>Archived ion measurements, 770 trials per cell</caption>
-<thead><tr><th scope="col">Final operation</th><th scope="col">Y X X</th><th scope="col">X X Y</th></tr></thead>
+<h2 id="simulation">What did the simulation check?</h2>
+<p>First we computed the probability for every combination of eight words, 48 instructions per relay and three queries. The five simulated qubits in an archived IBM Manila model gave means from 65.42% to 68.64% across the 55,296 cases, with no extra phase flips.</p>
+<p>We then drew 1,024 cases with replacement. We scored the same fixed classical rule and ideal circuit on those inputs. For each case, the noisy simulator ran 16 shots per setting on the first simulated qubit. One setting added no flips. The other independently chose whether to apply a phase flip on each link, keeping that choice for all 16 shots.</p>
+<table class="sample">
+<caption>Full game, sample predictions and simulated shots</caption>
+<thead><tr><th scope="col">Protocol</th><th scope="col">All cases</th><th scope="col">Sample</th><th scope="col">Shots</th></tr></thead>
 <tbody>
-<tr><th scope="row">Read directly</th><td>379</td><td>381</td></tr>
-<tr><th scope="row">Add one Y turn</th><td><strong>761</strong></td><td><strong>1</strong></td></tr>
-<tr><th scope="row">Add one X turn</th><td>370</td><td>367</td></tr>
+<tr><th scope="row">Bit rule</th><td>58.33%</td><td>59.18%</td><td>—</td></tr>
+<tr><th scope="row">Ideal qubit</th><td>69.25%</td><td>70.58%</td><td>—</td></tr>
+<tr><th scope="row">Noisy qubit</th><td>67.86%</td><td>69.09%</td><td>68.82%</td></tr>
+<tr><th scope="row">Noisy qubit with random flips</th><td>50.99%</td><td>51.41%</td><td>51.22%</td></tr>
 </tbody></table>
-<p>Each row used fresh preparations. There was no halfway measurement. A direct reading barely distinguished the preparations. One more Y rotation separated their observed rates by <strong>98.70 percentage points</strong>. A qubit can retain relative phase that a direct binary reading misses. An extra classical memory could also preserve a distinction. The counts alone do not identify the physical mechanism.</p>
-<p>These are other researchers’ measurements of different circuits. We checked the original counts, two restricted classical models and a separate modulo-four task. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/archive.md">Methods and original sources</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/ion.csv">Source rows</a></p>
-<h2 id="simulation">What we checked in software</h2>
-<p>We evaluated all <strong>55,296 cases</strong> for two relays in software. Eight words, 48 instructions per relay and three questions give 8 × 48 × 48 × 3 cases. Each contributes a probability, so these are model predictions. We submitted no job to a physical quantum processor. The earlier QEMU tests provide no evidence of hidden quantum coherence in a classical bit.</p>
-<p>Using five simulated qubits from one archived IBM Manila calibration, the intact protocol scored <strong>65.42% to 68.64%</strong> averaged over all cases. A separate randomized simulation on the first model qubit ran 1,024 paired settings, with 16 shots per circuit. It scored 11,276 of 16,384 correct (68.82%) with phase intact and 8,392 of 16,384 (51.22%) with independent random phase flips on all links. The random sample need not equal the full average.</p>
-<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/model47.txt">Model results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/schedule.csv">Schedule</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/counts.csv">Simulated counts</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/audit_counts.py">Scoring code</a></p>
+<p>The bit rule got 606 of 1,024 draws right. This is why 58.33% is a limit on the uniform average only. A particular sample can score higher. The sample predictions use those particular inputs and flip choices. The final column counts 11,276 and 8,392 correct answers in 16,384 simulated shots per setting. The difference between the two noisy settings measures sensitivity to added phase flips.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/model47.txt">Model results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/sample47.txt">Sample scores</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/schedule.csv">Schedule</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/counts.csv">Simulated counts</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/audit_counts.py">Scoring code</a></p>
 <h2>What would a hardware test establish?</h2>
 <p>One quantum processor could test whether the gates work as predicted. Its controller could see the entire problem. To measure a communication advantage we would also have to isolate the parties, prevent extra signals between them and choose the reader’s question only after the last handoff.</p>
+<h2 id="ion">What do the archived ion readings tell us?</h2>
+<p>We selected two gate orders after inspecting data from a separate trapped-ion study. Across four of five published runs they gave 379 and 381 ones in 770 trials each. On fresh preparations with one extra Y rotation they gave 761 and 1. The 98.70 percentage point gap is a difference between detector rates. These circuits involved no blind relay.</p>
+<p>Could the same ideal pattern occur with classical memory? Yes. A six-state classical model reproduces the ideal readings of every sequence we selected. That model uses more than one bit. The binary detector alone cannot establish the size or nature of the internal state. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/archive.md">Methods and sources</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/ion.csv">Source rows</a></p>
+<h2>Reproduce the results</h2>
 <p><a href="https://github.com/freecomputation/theseus/tree/main/quantum">Experiment files</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/README.md">Reproduction guide</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/Theseus-Quantum-Relay.pdf">Paper on GitHub</a></p>
-<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/theseus_qubit.py">Circuit generator</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/independent.py">Independent checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/hardware.md">Hardware plan</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/processor.py">Processor code</a></p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/theseus_qubit.py">Circuit generator</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/independent.py">Circuit checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/hardware.md">Hardware plan</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/processor.py">Processor code</a></p>
 </main>
 <footer><a href="/horizon.html">Previous experiment</a> &middot; <a href="/#experiment-47">Research index</a></footer>
 <script>
