@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much must survive a replacement? | Free Computation</title>
+<meta name="description" content="Experiment 48 counts the bits needed for exact future replies. Move the handoff, compare six interfaces and inspect the Theseus and Linux QEMU traces.">
+<link rel="canonical" href="https://freecomputation.org/future.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td {overflow-wrap:normal;padding:.36em .3em;border-bottom:1px solid #aaa;text-align:left;vertical-align:top}
+th[scope=col]:nth-child(n+3),td:nth-child(n+3) {text-align:right}
+caption {text-align:left;font-weight:bold;margin:.4em 0}
+fieldset {border:1px solid #777;margin:1em 0;padding:.65em .85em;min-width:0}
+legend {font-weight:bold;padding:0 .3em}
+button {font:inherit;cursor:pointer;color:black;background:white;border:1px solid #555;padding:.35em .65em;min-width:44px;min-height:44px}
+button[aria-pressed=true],.diff {background:#000071;color:white;font-weight:bold}
+button:focus-visible,input:focus-visible {outline:2px solid #0000bb;outline-offset:3px}
+#cuts {display:flex;flex-wrap:wrap;gap:.4em}
+input {width:100%;display:block;height:2.1em;margin:0 0 .45em;accent-color:#000071}
+#steps {display:grid;grid-template-columns:repeat(16,1fr);gap:3px;text-align:center;font:15px/2 Georgia,serif;font-variant-numeric:tabular-nums}
+#steps span {border:1px solid #888}
+#steps .off {color:#686868;background:#eee;border:1px dashed #aaa;text-decoration:line-through}
+#status {margin-bottom:.2em}
+#guide {font-size:.9em;margin:.35em 0}
+code {font:.9em monospace}
+@media(max-width:620px){
+ body {font-size:17px;padding:0 .8em;margin-top:1em}
+ h1 {font-size:1.72em}
+ #steps {grid-template-columns:repeat(8,1fr)}
+ th,td {font-size:.93em;padding:.38em .16em}
+ fieldset {padding:.55em}
+}
+@media print {input,#cuts {display:none} .diff {color:black;text-decoration:underline}}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiment 48 &middot; 1 January 2027</header>
+<main>
+<h1>How much must survive a replacement?</h1>
+<p>Suppose a program hands its work to another machine. The next 31 replies are correct. On the 32nd request, the new machine gives the wrong answer. What did the handoff leave out?</p>
+<p><strong>The successor must be able to distinguish any two histories that can produce different replies to the same future requests.</strong> All histories that agree on every possible continuation can share one label.</p>
+<p>In the Theseus workload, a full report and one particular yes-or-no question each require <strong>42 bits</strong> when the receiver has no other record of progress. If the client only observes when the program stops, <strong>7 bits</strong> suffice.</p>
+<p><a href="#delay">Try the handoff</a> &middot; <a href="#widths">Compare six views</a> &middot; <a href="#qemu">QEMU results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/proof.md">Proof</a></p>
+<h2 id="delay">When does a bit stop mattering?</h2>
+<p>The task stops on request 101. Consider two copies at the same point, with 32-bit stream values of 0 and 1. Each request rotates the stream five places left and mixes in a common input. Under the <strong>Low</strong> view, only the lowest bit and the halt flag are visible after each request.</p>
+<p>The one differing bit takes 32 rotations to reach the lowest position again. Hand off after request 69 and it changes the last reply. Compare 0 and 1 afresh after request 70 and the task stops before the difference can be seen. Both copies get the same future requests.</p>
+<fieldset id="demo" hidden>
+<legend>Move the handoff</legend>
+<label for="cut">After request <strong id="g">69</strong> of 101</label>
+<input type="range" min="1" max="100" value="69" id="cut">
+<div id="cuts" role="group" aria-label="Choose a handoff point">
+<button type="button" data-cut="7">7</button>
+<button type="button" data-cut="69">69</button>
+<button type="button" data-cut="70">70</button>
+<button type="button" data-cut="100">100</button>
+</div>
+<p><strong>First 32 positions after handoff</strong></p>
+<div id="steps" aria-hidden="true"></div>
+<p id="guide">Plain numbers agree. Bold numbers differ. Crossed-out requests fall after halt.</p>
+<p id="status" role="status" aria-atomic="true"></p>
+</fieldset>
+<noscript><p>The table below gives the widths for a handoff after 69 requests. All results can be read without JavaScript.</p></noscript>
+<h2 id="widths">Six views of the same machine</h2>
+<p>The handoff point is called the <em>cut</em>. In the first numeric column the receiver already knows the cut. In the second, it must handle any cut from 1 to 100 with no outside information. Each view includes the halt flag. The client chooses a view before the run and keeps it throughout.</p>
+<table>
+<caption>Minimum fixed message width in bits</caption>
+<thead><tr><th scope="col">View</th><th scope="col">What the client sees</th><th scope="col">Cut <span id="known">69</span> known</th><th scope="col">Cut unknown</th></tr></thead>
+<tbody>
+<tr><th scope="row">Full</th><td>Full task report and cursor</td><td id="full">35</td><td>42</td></tr>
+<tr><th scope="row">Match</th><td>Does the stream equal 1 shifted left by the cursor?</td><td id="match">35</td><td>42</td></tr>
+<tr><th scope="row">Low</th><td>Bit 0</td><td id="low">32</td><td>39</td></tr>
+<tr><th scope="row">Fold</th><td>Bit 0 XOR bit 16</td><td id="fold">16</td><td>23</td></tr>
+<tr><th scope="row">Parity</th><td>XOR of all 32 bits</td><td>1</td><td>8</td></tr>
+<tr><th scope="row">Stop</th><td>Halt flag alone</td><td>0</td><td>7</td></tr>
+</tbody>
+</table>
+<p>Stop needs no message at a known cut. The receiver can count down to request 101. At an unknown cut, there are 100 possible countdowns. Six bits give only 64 labels. Seven give 128.</p>
+<h2>Why can one yes-or-no question cost 42 bits?</h2>
+<p>Each request supplies a 32-bit word and a command bit. The command advances an eight-position cursor by one or two places. The word, plus the number of completed requests, is combined with the rotated stream by XOR. Match asks whether the new stream has exactly one set bit, at the new cursor.</p>
+<p>At a fixed cut, each command bit has exactly one input word that makes the answer yes. Add the cut number to each of those words, wrapping at 32 bits, and XOR the results. The two positions left over identify the cursor. Either successful word then determines the old stream.</p>
+<p>These are <em>alternative</em> requests. A single answer reveals one data bit. A successor ready for either choice has to preserve which requests would succeed. With all cuts included, Full and Match each have <strong>3,345,779,523,584</strong> distinct future response patterns.</p>
+<h2 id="rule">Counting the necessary distinctions</h2>
+<p>For a deterministic service with exact replies, a reliable handoff and no other information at the receiver, let <em>K</em> count the different patterns of responses to all legal future inputs. The minimum fixed width is <strong>⌈log<sub>2</sub> K⌉ bits</strong>.</p>
+<p>If two distinguishable histories share a label, give their successors a request sequence that separates them. At least one answer must be wrong. Conversely, any member of a class can stand in for all the others. After a common request their replies agree and the remaining futures still agree. That makes the rule work through repeated handoffs.</p>
+<p>This is the classical state equivalence principle used in <a href="/delegation.html">Experiment 44</a>. Here we calculate the classes for six interfaces and implement a label for each class. <a href="https://github.com/freecomputation/theseus/blob/main/future/proof.md">Read the derivations and encoding rules</a>.</p>
+<h2 id="qemu">What the guests actually did</h2>
+<p>We ran a Rust service in the Theseus kernel and a separate C implementation in Linux under QEMU. Both executed the same task. Each sender computed the label that the host passed to the next guest.</p>
+<ul>
+<li><strong>3,600 alternating handoffs.</strong> Across six views, three input schedules and both starting orders, all 36 alternating runs matched their uninterrupted controls. The replay checker verified 36,230 serial exchanges, including setup and deliberate errors.</li>
+<li><strong>12 fresh-boot transfers.</strong> The host waited for each sending VM to exit before starting its replacement. Every new guest refused work before installation and matched the control through halt. These tests used 24 boots and recorded 1,272 exchanges.</li>
+<li><strong>Failure tests.</strong> Dropping the highest required bit produced an incorrect reply in every view on selected pairs of histories. In Match the first error arrived on reply 34. In the separate Low example above, both transfer directions reproduced the boundary between cuts 69 and 70.</li>
+</ul>
+<p>The proof covers every legal input sequence. The QEMU trials check implementations on selected sequences. The widths count logical information. The serial test uses a padded 64-bit field. The host retains a test record. The guarantee covers the stated application replies and halt. It excludes timing, persistence of other data, and a crash before export.</p>
+<p><a href="https://github.com/freecomputation/theseus/tree/main/future">Code and results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/testing.md">Reproduction guide</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53232566880">QEMU run</a></p>
+<p>Paired guests &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/results48.txt">Results</a> &middot; <a href="https://raw.githubusercontent.com/freecomputation/theseus/main/future/trace.tsv.gz">Trace (TSV, gzip)</a><br>
+Fresh boots &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/cold.txt">Results</a> &middot; <a href="https://raw.githubusercontent.com/freecomputation/theseus/main/future/cold.tsv.gz">Trace (TSV, gzip)</a></p>
+</main>
+<hr>
+<footer><a href="/quantum.html">Previous experiment</a> &middot; <a href="/#experiment-48">Research index</a></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const presets = Array.from(document.querySelectorAll('[data-cut]'));
+const boxes = Array.from({length:32}, (_,i) => {
+  const box = document.createElement('span');
+  box.textContent = i+1;
+  el('steps').append(box);
+  return box;
+});
+function draw(){
+  const g = Number(el('cut').value), h = 101-g;
+  const pairWidth = 32 + Math.ceil(Math.log2(Math.min(g+1,8)));
+  el('known').textContent = el('g').textContent = g;
+  el('full').textContent = el('match').textContent = pairWidth;
+  el('low').textContent = Math.min(32,h);
+  el('fold').textContent = Math.min(16,h);
+  for(const b of presets) b.setAttribute('aria-pressed',String(Number(b.dataset.cut)===g));
+  let delta = 1;
+  const visible = [];
+  for(let i=1;i<=h;i++){
+    delta = (delta << 5) | (delta >>> 27);
+    if(delta & 1) visible.push(i);
+  }
+  boxes.forEach((box,i) => {
+    box.className = i>=h ? 'off' : visible.includes(i+1) ? 'diff' : '';
+  });
+  const left = h===1 ? '1 reply remains. ' : h+' replies remain. ';
+  const result = visible.length===0 ? 'Every remaining reply agrees. Both states can share a label.' :
+    visible.length===1 ? 'Only reply 32 differs. Two labels are required for these states.' :
+    'Replies '+visible.join(', ')+' differ. Two labels are required for these states.';
+  el('status').textContent = left+result+' Low needs '+Math.min(h,32)+(h===1?' bit':' bits')+' across all streams at this known cut.';
+}
+for(const b of presets) b.addEventListener('click',() => {el('cut').value=b.dataset.cut; draw()});
+el('cut').addEventListener('input',draw);
+draw();
+el('demo').hidden=false;
+</script>
+</body>
+</html>
