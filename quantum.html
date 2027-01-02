@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a qubit improve a handoff? | Free Computation</title>
+<meta name="description" content="Experiment 47 compares the best possible one-bit and one-qubit handoffs after blind updates. Explore the effect of relay count and dephasing.">
+<link rel="canonical" href="https://freecomputation.org/quantum.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+fieldset {border:1px solid #888; min-width:0; margin:1em 0; padding:.65em;}
+code {font:.9em monospace}
+legend {font-weight:bold;padding:0 .3em}
+button {font:inherit;background:white;color:black;border:1px solid #333;padding:.35em .5em;cursor:pointer}
+button:hover,button:focus-visible {background:#0000aa;color:white}
+input:focus-visible {outline:2px solid #0000aa;outline-offset:2px}
+input[type=range] {width:100%;height:2em;margin:0;cursor:pointer;accent-color:#0000aa}
+.controls {display:flex;gap:.4em;flex-wrap:wrap;margin:.4em 0 .6em}
+.row {display:grid;grid-template-columns:8.5em minmax(2em,1fr) 3.25em;gap:.6em;align-items:center}
+.row span {text-align:right}
+#compare-chart {display:block;width:100%;height:auto;font-family:inherit}
+#compare-chart text {font-size:16px;fill:currentColor}
+#compare-chart .line {fill:none;stroke-width:2}
+#compare-chart .bit {stroke:black;stroke-dasharray:5 4}
+#compare-chart .quantum {stroke:#0000aa}
+#compare-chart .grid {stroke:#ccc}
+#compare-chart .cursor {stroke:#777;stroke-width:1}
+.blue {color:#000099}
+table,.row,.value {font-variant-numeric:tabular-nums}
+th,td {text-align:right}
+th:first-child {text-align:left}
+details {margin-top:.75em}
+#accuracy,#comparison {margin-bottom:.15em}
+#comparison {min-height:2.9em}
+@media(max-width:520px){
+  body{margin-top:1em;padding:0 .75em}
+  h1{font-size:1.65em}
+  table{font-size:.9em}
+  fieldset{padding:.45em}
+  td,th{padding:.3em .12em}
+  .row{grid-template-columns:1fr auto;gap:0 .3em}
+  .row input{grid-area:2/1/3/3}
+  #compare-chart text{font-size:20px}
+}
+@media print{input,button,.controls{display:none}fieldset{break-inside:avoid}#compare-chart{max-width:32em}}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiment 47 &middot; 1 January 2027</header>
+<main>
+<h1>Can a qubit improve a handoff?</h1>
+<p>A sender knows three bits. Two relays change them. A reader asks for one bit, chosen only after the last handoff. How often can the reader answer correctly?</p>
+<p>With one classical bit per handoff, the best possible average is <strong>58.33%</strong>. With one ideal qubit, it is <strong>69.25%</strong>. Neither guarantees the right answer every time.</p>
+<p><a href="/papers/Theseus-Quantum-Relay.pdf">The blind relay (PDF)</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/proof.md">Proof</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt">Software results</a> &middot; <a href="#dephasing">Try dephasing</a> &middot; <a href="#ion">Ion measurements</a></p>
+<h2>What the relay knows</h2>
+<p>Start with <code>010</code>. The first relay swaps the first two positions, then flips the last bit. The correct word is now <code>101</code>. The next relay flips the first bit, giving <code>001</code>. If the reader asks for the last bit, the answer is <code>1</code>.</p>
+<p>Only the sender sees the original word. Each relay gets the incoming message and its own instruction. The reader gets the final message and the position to read. There is no shared entanglement, transcript or side channel. The number of relays is known in advance.</p>
+<p>All eight starting words are equally likely. Each relay independently draws one of 48 equally likely instructions, formed by six orderings and eight choices of which bits to flip. Mathematicians call these signed permutations. The reader draws one of the three positions independently and uniformly. The trial ends after one answer.</p>
+<h2 id="compare">How much survives another relay?</h2>
+<p>With zero relays the sender passes the message straight to the reader. Each extra relay adds a fresh instruction that the reader never sees. Guessing at random gives 50% at every length.</p>
+<fieldset id="length" hidden>
+<legend>Best possible average accuracy</legend>
+<label for="count">Blind relays &nbsp; <strong id="number">2</strong></label>
+<input id="count" type="range" min="0" max="8" step="1" value="2">
+<svg id="compare-chart" viewBox="0 0 480 192" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Accuracy across zero through eight blind relays</title>
+<desc id="chart-desc">Both protocols approach 50 percent. The solid blue qubit curve stays above the dashed classical bit curve. Percentages follow in a table.</desc>
+<g id="axes"></g>
+<g id="series"></g>
+<g id="cursor"></g>
+</svg>
+<div id="accuracy" aria-live="polite" aria-atomic="true">
+<p>One bit &nbsp; <strong class="value" id="bit"></strong><br><span class="blue">One ideal qubit &nbsp; <strong class="value" id="qubit"></strong></span></p>
+<p id="gap"></p>
+</div>
+</fieldset>
+<details>
+<summary>Accuracy at every relay count</summary>
+<table>
+<thead><tr><th scope="col">Relays</th><th scope="col">One bit</th><th scope="col">One ideal qubit</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>75.000000%</td><td>78.867513%</td></tr>
+<tr><th scope="row">1</th><td>66.666667%</td><td>73.570226%</td></tr>
+<tr><th scope="row">2</th><td>58.333333%</td><td>69.245009%</td></tr>
+<tr><th scope="row">3</th><td>55.555556%</td><td>65.713484%</td></tr>
+<tr><th scope="row">4</th><td>52.777778%</td><td>62.830006%</td></tr>
+<tr><th scope="row">5</th><td>51.851852%</td><td>60.475656%</td></tr>
+<tr><th scope="row">6</th><td>50.925926%</td><td>58.553337%</td></tr>
+<tr><th scope="row">7</th><td>50.617284%</td><td>56.983771%</td></tr>
+<tr><th scope="row">8</th><td>50.308642%</td><td>55.702225%</td></tr>
+</tbody>
+</table>
+</details>
+<p>Why does the qubit help? It can carry a state whose orientation depends on several bits. The relays rotate that state. The reader chooses a measurement axis to match the question. This is a quantum random access code. A single read gives one answer.</p>
+<p><strong>Exact continuity still fails.</strong> Any two different words disagree somewhere. A reader who could always answer correctly at that position could distinguish the two messages perfectly. All eight messages would therefore have to be mutually distinguishable. One unassisted qubit allows only two such states. <a href="/horizon.html">Experiment 46</a> required exact answers. Here we allow errors and optimize the average.</p>
+<h2 id="dephasing">What if the qubit loses phase information?</h2>
+<p>Keep the same two-relay circuit and vary its three links. Each slider sets the fraction retained along the X and Y axes of the qubit. The Z component stays intact. A setting of 1 leaves the state unchanged. A setting of 0 removes all phase coherence in the Z basis.</p>
+<fieldset id="noise" hidden>
+<legend>Two relays, three links</legend>
+<div class="controls">
+<button type="button" id="ideal">Ideal links</button>
+<button type="button" id="middle">Dephase middle</button>
+<button type="button" id="all">Dephase all</button>
+</div>
+<div class="row"><label for="a">Before relay 1</label><input type="range" id="a" min="0" max="1" step=".001" value="1"><span id="av"></span></div>
+<div class="row"><label for="b">Between relays</label><input type="range" id="b" min="0" max="1" step=".001" value="0"><span id="bv"></span></div>
+<div class="row"><label for="c">After relay 2</label><input type="range" id="c" min="0" max="1" step=".001" value="1"><span id="cv"></span></div>
+<p><input id="together" type="checkbox"> <label for="together">Set all three links together</label></p>
+<div id="feedback" aria-live="polite" aria-atomic="true">
+<p>Fixed circuit &nbsp; <strong id="noisy" class="value blue"></strong><br>Best classical bit &nbsp; <strong class="value">58.333333%</strong></p>
+<p id="comparison"></p>
+</div>
+</fieldset>
+<p>Dephasing the middle link alone leaves <strong>59.622504%</strong> accuracy. The outer links can still carry coherent states. A score above the one-bit limit therefore cannot tell us that coherence survived the middle handoff.</p>
+<p>Dephasing every link gives <strong>51.069167%</strong>. These figures describe one fixed circuit. A protocol designed for the noise could do better.</p>
+<details>
+<summary>Calculate the noise threshold</summary>
+<p>Let <em>a</em>, <em>b</em> and <em>c</em> be the retained fractions in order. The circuit’s average probability of a correct answer is</p>
+<p><code>1/2 + (1 + 2a)(1 + b)(1 + 2c) / (54√3)</code>.</p>
+<p>On each outer link the three axis contributions enter equally. On the middle link the Y contributions cancel on average, leaving Z and X. Setting all three fractions equal and solving for a tie with 7/12 gives approximately <strong>0.602649148</strong>. Above this value the circuit beats the one-bit limit.</p>
+</details>
+<h2 id="ion">Can two histories look the same until the next gate?</h2>
+<p>We checked a related physical question in four published trapped-ion runs. Two preparations used the same three quarter turns in different orders. In the first, a Y turn came before two X turns. In the second, it came after them. The table counts how often the final detector returned <code>1</code>.</p>
+<table>
+<caption>Archived ion measurements, 770 trials per cell</caption>
+<thead><tr><th scope="col">Final operation</th><th scope="col">Y X X</th><th scope="col">X X Y</th></tr></thead>
+<tbody>
+<tr><th scope="row">Read directly</th><td>379</td><td>381</td></tr>
+<tr><th scope="row">Add one Y turn</th><td><strong>761</strong></td><td><strong>1</strong></td></tr>
+<tr><th scope="row">Add one X turn</th><td>370</td><td>367</td></tr>
+</tbody></table>
+<p>Each row used fresh preparations. There was no halfway measurement. A direct reading barely distinguished the preparations. One more Y rotation separated their observed rates by <strong>98.70 percentage points</strong>. A qubit can retain relative phase that a direct binary reading misses. An extra classical memory could also preserve a distinction. The counts alone do not identify the physical mechanism.</p>
+<p>These are other researchers’ measurements of different circuits. We checked the original counts, two restricted classical models and a separate modulo-four task. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/archive.md">Methods and original sources</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/ion.csv">Source rows</a></p>
+<h2 id="simulation">What we checked in software</h2>
+<p>We evaluated all <strong>55,296 cases</strong> for two relays in software. Eight words, 48 instructions per relay and three questions give 8 × 48 × 48 × 3 cases. Each contributes a probability, so these are model predictions. We submitted no job to a physical quantum processor. The earlier QEMU tests provide no evidence of hidden quantum coherence in a classical bit.</p>
+<p>Using five simulated qubits from one archived IBM Manila calibration, the intact protocol scored <strong>65.42% to 68.64%</strong> averaged over all cases. A separate randomized simulation on the first model qubit ran 1,024 paired settings, with 16 shots per circuit. It scored 11,276 of 16,384 correct (68.82%) with phase intact and 8,392 of 16,384 (51.22%) with independent random phase flips on all links. The random sample need not equal the full average.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/model47.txt">Model results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/schedule.csv">Schedule</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/data/aer/counts.csv">Simulated counts</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/audit_counts.py">Scoring code</a></p>
+<h2>What would a hardware test establish?</h2>
+<p>One quantum processor could test whether the gates work as predicted. Its controller could see the entire problem. To measure a communication advantage we would also have to isolate the parties, prevent extra signals between them and choose the reader’s question only after the last handoff.</p>
+<p><a href="https://github.com/freecomputation/theseus/tree/main/quantum">Experiment files</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/README.md">Reproduction guide</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/Theseus-Quantum-Relay.pdf">Paper on GitHub</a></p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/quantum/theseus_qubit.py">Circuit generator</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/independent.py">Independent checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/hardware.md">Hardware plan</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/processor.py">Processor code</a></p>
+</main>
+<footer><a href="/horizon.html">Previous experiment</a> &middot; <a href="/#experiment-47">Research index</a></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const pct = x => (100*x).toFixed(6)+'%';
+const classical = r => .5 + (r%2 ? 1/(6*3**((r-1)/2)) : 1/(4*3**(r/2)));
+const quantum = r => .5 + Math.sqrt(2/3)**r/(2*Math.sqrt(3));
+const x = r => 57+50*r, y = p => 155-(p-.5)*450;
+const ticks = Array.from({length:9},(_,i)=>i);
+function draw(parent,tag,attrs,label) {
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [key,v] of Object.entries(attrs)) node.setAttribute(key,v);
+  if (label!==undefined) node.textContent=label;
+  el(parent).appendChild(node);
+}
+for (const p of [.5,.6,.7,.8]) {
+  draw('axes','line',{x1:x(0),y1:y(p),x2:x(8),y2:y(p),class:'grid'});
+  draw('axes','text',{x:48,y:y(p)+6,'text-anchor':'end'},Math.round(p*100)+'%');
+}
+for (const r of ticks) draw('axes','text',{x:x(r),y:182,'text-anchor':'middle'},r);
+for (const [f,cls] of [[classical,'bit'],[quantum,'quantum']]) {
+  draw('series','polyline',{class:'line '+cls,points:ticks.map(i=>x(i)+','+y(f(i))).join(' ')});
+}
+function compare() {
+  const r=Number(el('count').value), a=classical(r), b=quantum(r);
+  el('number').textContent=r;
+  el('bit').textContent=pct(a);
+  el('qubit').textContent=pct(b);
+  el('gap').textContent='The qubit gains '+((b-a)*100).toFixed(2)+' percentage points.';
+  el('cursor').replaceChildren();
+  draw('cursor','line',{x1:x(r),y1:12,x2:x(r),y2:162,class:'cursor'});
+  draw('cursor','rect',{x:x(r)-4,y:y(a)-4,width:8,height:8,fill:'black'});
+  draw('cursor','circle',{cx:x(r),cy:y(b),r:5,fill:'#0000aa'});
+}
+const links = ['a','b','c'];
+function noise() {
+  const [a,b,c]=links.map(id=>Number(el(id).value));
+  for (const id of links) el(id+'v').textContent=Number(el(id).value).toFixed(3);
+  const p=.5+(1+2*a)*(1+b)*(1+2*c)/(54*Math.sqrt(3));
+  const gap=(p-classical(2))*100;
+  el('noisy').textContent=pct(p);
+  el('comparison').textContent=Math.abs(gap)<.0000005 ? 'The circuit matches the one-bit limit.' :
+    'The circuit scores '+Math.abs(gap).toFixed(4)+' percentage points '+(gap>0?'above':'below')+' the one-bit limit.';
+}
+function setLinks(a,b,c) {
+  [a,b,c].forEach((v,i)=>{ el(links[i]).value=v; });
+  noise();
+}
+for (const id of links) el(id).addEventListener('input',()=>{
+  const v=el(id).value;
+  if (el('together').checked) setLinks(v,v,v);
+  else noise();
+});
+el('together').addEventListener('change',()=>{
+  if(el('together').checked) setLinks(el('a').value,el('a').value,el('a').value);
+});
+el('ideal').addEventListener('click',()=>setLinks(1,1,1));
+el('all').addEventListener('click',()=>setLinks(0,0,0));
+el('middle').addEventListener('click',()=>{el('together').checked=false;setLinks(1,0,1);});
+el('count').addEventListener('input',compare);
+compare(); noise();
+el('length').hidden=false;
+el('noise').hidden=false;
+</script>
+</body>
+</html>

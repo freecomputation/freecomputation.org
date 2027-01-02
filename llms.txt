@@ -10,7 +10,7 @@ How much must a machine remember to keep a computation running when its parts ch
 
 Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.
 
-[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-46)
+[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-47)
 
 ### How much does a fault-tolerant handoff cost?
 
@@ -75,6 +75,7 @@ One flipped message bit and a wrong starting assumption can occur at the same ha
 - [Experiment 44. Who will receive the message?](https://freecomputation.org/delegation.html#single) The compiler finds a minimum handoff before the next observer is selected. [Compiler and checker](https://github.com/freecomputation/theseus/tree/main/continuity)
 - [Experiment 45. Can the successor hand off again?](https://freecomputation.org/delegation.html) A receiver can answer every question it will ever face and still lack the information needed by its replacement. [Proofs](https://github.com/freecomputation/theseus/blob/main/continuity/theory.md) · [Trial record](https://github.com/freecomputation/theseus/blob/main/continuity/results.txt) · [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53219385523)
 - [Experiment 46. What does an unplanned handoff cost?](https://freecomputation.org/horizon.html) On a six-state machine, planning for three handoffs needs six messages at peak. Keeping the best two-handoff plan and adding one more needs eight. [Theorem](https://github.com/freecomputation/theseus/blob/main/continuity/horizon.md) · [Record](https://github.com/freecomputation/theseus/blob/main/continuity/results46.txt) · [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53221406808)
+- [Experiment 47. Can a qubit improve a handoff?](https://freecomputation.org/quantum.html) No new physical job was submitted. [Model and sample](https://freecomputation.org/quantum.html#simulation) · [Separate ion measurements](https://freecomputation.org/quantum.html#ion). After two blind relays, one ideal qubit answers a random bit query correctly 69.25% of the time. The best one-bit protocol reaches 58.33%. A bounded-error variant with independent uniform signed permutations and one final question. The proof and 55,296 two-relay software cases concern an ideal model. No physical processor was used. [Proof](https://github.com/freecomputation/theseus/blob/main/quantum/proof.md) · [Checks](https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt) · [Hardware plan](https://github.com/freecomputation/theseus/blob/main/quantum/hardware.md)
 - [Can discrete memory have a continuum of rates?](https://github.com/freecomputation/theseus/blob/main/continuum.md) Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. [Finite checks](https://github.com/freecomputation/theseus/blob/main/exchange/rates.py) · [Measurements](https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt)
 
 - [Guest replacement](https://github.com/freecomputation/theseus/blob/main/docs/swap.md)
@@ -101,6 +102,7 @@ One flipped message bit and a wrong starting assumption can occur at the same ha
 
 ## Papers
 
+- [The blind relay](https://freecomputation.org/papers/Theseus-Quantum-Relay.pdf) Research note for Experiment 47. [Source and reproduction](https://github.com/freecomputation/theseus/tree/main/quantum)
 - [The Mathematics of Computational Continuity](https://freecomputation.org/papers/continuity.pdf)
 - [How much does a fault-tolerant handoff cost?](https://freecomputation.org/papers/handoffs.pdf) Supplement covering Experiments 32 through 35.
 - [Minimum State for Arbitration and Outstanding Ownership Under Changing Admission](https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/minimum-state.pdf)

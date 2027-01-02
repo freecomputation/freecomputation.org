@@ -40,7 +40,9 @@ footer { font-size: .9em; }
 <h3 id="continuity"><a href="/papers/continuity.pdf">The Mathematics of Computational Continuity</a></h3>
 <p>Free Computation &middot; Research preprint &middot; 1 January 2027</p>
 <p>Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.</p>
-<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-46">Latest experiment</a></p>
+<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-47">Latest experiment</a></p>
+<h3><a href="/quantum.html">Can a qubit improve a handoff?</a></h3>
+<p>Experiment 47 &middot; After two blind relays, one ideal qubit answers a random bit query correctly 69.25% of the time. The best one-bit protocol reaches 58.33%. <a href="/quantum.html#compare">Compare relay counts</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/quantum/proof.md">Proof</a></p>
 <h3><a href="/horizon.html">What does an unplanned handoff cost?</a></h3>
 <p>Experiment 46 &middot; On a six-state machine, planning for three handoffs needs six messages at peak. Keeping the best two-handoff plan and adding one more needs eight. <a href="https://github.com/freecomputation/theseus/blob/main/continuity/horizon.md">Exact bounds</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/horizon-tests.md">QEMU results</a></p>
 <h3><a href="/delegation.html">Can the successor hand off again?</a></h3>
@@ -147,6 +149,8 @@ footer { font-size: .9em; }
 <dd>A single handoff can cost one bit while the cost of repeatable handoffs grows without bound across a family of finite machines. <a href="https://github.com/freecomputation/theseus/blob/main/continuity/theory.md">Proofs</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/results.txt">Measurements</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53219385523">QEMU replay</a></dd>
 <dt id="experiment-46"><a href="/horizon.html">Experiment 46. What does an unplanned handoff cost?</a></dt>
 <dd>For the signed-index machine, three planned handoffs already require the same peak message capacity as unlimited handoffs. A one-bit first message can make the next one longer than a description of the full state. <a href="https://github.com/freecomputation/theseus/blob/main/continuity/results46.txt">7,800 cases</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53221406808">QEMU replay</a></dd>
+<dt id="experiment-47"><a href="/quantum.html">Experiment 47. Can a qubit improve a handoff?</a></dt>
+<dd>One qubit improves the odds of answering one question about three updated bits. It cannot guarantee every answer. We checked 55,296 two-relay cases in software. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt">Results</a> &middot; <a href="/quantum.html#dephasing">Dephasing model</a></dd>
 <dt id="continuum"><a href="https://github.com/freecomputation/theseus/blob/main/continuum.md">Can discrete memory have a continuum of rates?</a></dt>
 <dd>Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.py">Finite checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt">Measurements</a></dd>
 </dl>
@@ -177,8 +181,9 @@ footer { font-size: .9em; }
 </section>
 <section id="papers" aria-labelledby="papers-title">
 <h2 id="papers-title">Papers</h2>
-<p>Four research preprints, a supplement and an engineering report from Free Computation.</p>
+<p>Four research preprints, a research note, a supplement and an engineering report from Free Computation.</p>
 <ul>
+<li><a href="/papers/Theseus-Quantum-Relay.pdf">The blind relay</a> (PDF) &middot; <a href="/quantum.html">Experiment 47</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/quantum">Source and checks</a></li>
 <li><a href="/papers/continuity.pdf">The Mathematics of Computational Continuity</a> (PDF) &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Source and reproduction guide</a></li>
 <li><a href="/papers/handoffs.pdf">How much does a fault-tolerant handoff cost?</a> (PDF) &middot; Supplement covering Experiments 32 through 35</li>
 <li><a href="https://github.com/freecomputation/arbiter-synthesis/blob/main/paper/minimum-state.pdf">Minimum State for Arbitration and Outstanding Ownership Under Changing Admission</a> (PDF)</li>
