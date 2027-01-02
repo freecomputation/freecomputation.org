@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What survives replacement? | Free Computation</title>
+<meta name="description" content="The Theseus closing report. Explore a lost write, the exact 43-bit record and failure tests across Theseus and Linux. Physical validation remains open.">
+<link rel="canonical" href="https://freecomputation.org/closing.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table { border-collapse:collapse;width:100%;margin:.85em 0;font-variant-numeric:tabular-nums }
+td,th { padding:.4em .35em;text-align:left;vertical-align:top;border-bottom:1px solid #999;overflow-wrap:normal }
+caption {text-align:left;font-weight:bold;margin:.35em 0}
+fieldset {margin:1.1em 0;min-width:0;padding:.55em .9em;border:1px solid #777}
+legend {font-weight:bold;padding:0 .35em}
+#choices:not([hidden]) {display:flex;gap:.5em;flex-wrap:wrap}
+button {font:inherit;cursor:pointer;color:black;background:white;border:1px solid #555;padding:.4em .7em;min-height:44px}
+button[aria-pressed=true] {background:#000071;color:white}
+button:focus-visible {outline:2px solid #0000bb;outline-offset:3px}
+#decisions {margin-bottom:.55em}
+#result {margin:.55em 0 .25em}
+#decisions th:first-child {width:40%}
+td[data-correct="false"] {text-decoration:underline;text-decoration-thickness:2px}
+code {font:.86em monospace}
+@media(max-width:580px){
+ body {font-size:17px;margin-top:1em;padding:0 .8em}
+ h1 {font-size:1.74em}
+ td,th {font-size:.94em;padding:.37em .16em}
+ fieldset {padding:.5em .55em}
+ #choices {gap:.38em}
+ button {padding:.34em .55em}
+}
+@media print {#choices:not([hidden]) {display:none}}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Theseus &middot; Experiment 49 &middot; 1 January 2027</header>
+<main>
+<h1>What survives replacement?</h1>
+<p>A worker vanishes before it can confirm a write. Its replacement has the program, the request and time to finish. Is it safe to try again?</p>
+<p><strong>It depends on what the replacement can still learn and what it can control.</strong> If the first worker may already have changed the world, repeating its instructions can produce a second effect.</p>
+<p>This report closes the mathematical and software study of a bounded Theseus service. Its committed application state needs <strong>43 bits</strong>. QEMU and native user processes on two hosted architectures passed the tests. <a href="#physical">Physical validation remains open.</a></p>
+<p><a href="/papers/Theseus-Closing.pdf">Read the four-page paper</a> &middot; <a href="#decision">Try a recovery decision</a> &middot; <a href="#record">See the evidence</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/closing">Repository</a></p>
+<h2 id="decision">Can the replacement know what to do?</h2>
+<p>Imagine a counter at zero. A client asks for one increment. The original worker has stopped and the replacement sees only a pending request. The counter cannot be read. Every new attempt increments it again. The client needs the final count to be one.</p>
+<fieldset>
+<legend>Two possible histories</legend>
+<div id="choices" role="group" aria-label="Recovery decision" hidden>
+<button type="button" data-policy="retry" aria-pressed="true">Retry</button>
+<button type="button" data-policy="skip" aria-pressed="false">Skip</button>
+<button type="button" data-policy="receipt" aria-pressed="false">Add a receipt</button>
+</div>
+<table id="decisions">
+<caption id="decision-title">Always retry</caption>
+<thead><tr><th scope="col">Worker stopped</th><th scope="col">Action</th><th scope="col">Final count</th></tr></thead>
+<tbody>
+<tr><th scope="row">Before the write</th><td id="action0">Retry</td><td id="count0">1, correct</td></tr>
+<tr><th scope="row">After the write</th><td id="action1">Retry</td><td id="count1" data-correct="false">2, duplicate</td></tr>
+</tbody>
+</table>
+<p id="result" role="status" aria-atomic="true">Retrying completes the missing write. It duplicates a write that already happened.</p>
+</fieldset>
+<p>Skipping has the opposite problem. No single decision works in both histories with only the pending request. A trustworthy receipt written <em>in the same operation</em> as the effect lets the replacement tell them apart. That works here because the first writer has stopped and no delayed write can arrive. Otherwise the device must also block or recognize duplicates.</p>
+<p>This counter is a small impossibility example. The service we tested uses a visible one-bit register and a conditional update on a shared store. It cannot commit a separate external counter in the same operation.</p>
+<h2 id="cost">The bit a full report misses</h2>
+<p>In <a href="/future.html">Experiment 48</a>, 42 bits were enough to preserve all future reports when the receiver did not know how far the task had progressed. We added a light, modeled by a bit in the same record. It starts off and toggles on every odd input word. Now the replacement must also report the light’s value before getting another request.</p>
+<table>
+<caption>Two histories at the second handoff</caption>
+<thead><tr><th scope="col">Input words</th><th scope="col">Final stream</th><th scope="col">Cursor</th><th scope="col">Light</th></tr></thead>
+<tbody>
+<tr><td>0, 0</td><td>1</td><td>2</td><td>Off</td></tr>
+<tr><td>1, 32</td><td>1</td><td>2</td><td>On</td></tr>
+</tbody>
+</table>
+<p>Both runs use zero command bits. On the second request the stream rotates left by five. In the first history zero XOR 1 gives 1. In the second, 32 XOR 33 also gives 1. The two application reports now match in every field. Only the second history contained an odd word.</p>
+<p>The two actual handoff records were <code>000400000004</code> and <code>000400000005</code> in hexadecimal. That last bit distinguishes two outcomes that no future application report alone could distinguish.</p>
+<p>Counting every reachable status, including startup and halt, gives <strong>6,751,688,589,313</strong> possibilities. The minimum fixed width is 43 bits. The six-byte record has five padding bits. <a href="https://github.com/freecomputation/theseus/blob/main/closing/criterion.md">Read the lower bound and construction</a>.</p>
+<h2 id="independence">Which parts could disappear?</h2>
+<p>The sender, its guest memory and the original application directory could all be retired in the tests. The receiver reconstructed the last report from the record, even without the request number. It needed no copy of the input history.</p>
+<p><strong>One place must still decide which write counts.</strong> Our publisher checks that the previous record is still current, then replaces it under a lock. This commits the application state and light together. The client keeps its outstanding request for a retry. The program, delivery path, cooperative writers and a working store remain part of the system.</p>
+<p>We deliberately bypassed the check and rolled the state backwards. Two stores with independent authority also accepted the same operation. A one-bit change could produce a different legal status. These tests show why the record alone cannot enforce ownership or detect corruption.</p>
+<h2 id="record">What ran</h2>
+<table>
+<caption>One archived QEMU run</caption>
+<thead><tr><th scope="col">Trial</th><th scope="col">Cases</th><th scope="col">Observation</th></tr></thead>
+<tbody>
+<tr><th scope="row">Publisher loss</th><td>624</td><td>208 retries committed a missing change. The other 416 recovered an existing receipt.</td></tr>
+<tr><th scope="row">Writer races</th><td>101</td><td>One writer won each race on a shared store.</td></tr>
+<tr><th scope="row">State comparisons</th><td>90</td><td>Both guests reproduced the two histories. Each tested bit change altered the recovered status.</td></tr>
+</tbody>
+</table>
+<p>At each of 101 request positions we killed the publishing process at three stages, with Theseus and Linux each taking a turn as sender. In 18 additional cases included in the 624, the source VM exited before the destination booted. The host operating system stayed up.</p>
+<p><strong>24 transfers between jobs.</strong> One job generated random histories. The next rebuilt the guests, received 144 application bytes in total and reported each status before generating further inputs. An independent checker used the two transcripts to verify all 2,424 requests through halt.</p>
+<p><strong>Two processor architectures.</strong> Native Rust and C processes on hosted x86-64 and Arm64 Linux virtual machines reproduced the 815 failure, race and comparison cases. Only the winning writer varied. Both also matched the earlier 36,230-exchange serial record using software terminals.</p>
+<p><a href="https://github.com/freecomputation/theseus/actions/runs/53234114118">Archived QEMU run</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53234645063">Independent repeat</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/closing/evidence">Raw data</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/closing/testing.md">Reproduce the tests</a></p>
+<h2 id="physical">What remains unverified?</h2>
+<p>No physical test target was available. We have no bare-metal handoff result. A process dying while its host stays up cannot tell us what storage survives a power loss. We also have no evidence here for replacing an arbitrary host operating system.</p>
+<p>The <a href="https://github.com/freecomputation/theseus/tree/main/closing/metal">hardware test guide</a> separates native application tests on known machines from a physical kernel handoff. The <a href="https://github.com/freecomputation/theseus/blob/main/closing/ledger.md">evidence from earlier experiments</a> records the surviving dependencies for each claim.</p>
+<p>For this bounded task we can now say exactly how much committed application information must survive, exhibit two histories that prove the extra bit matters, and name the rule that prevents a second commit. A different device, observer or failure model changes the question.</p>
+</main>
+<hr>
+<footer><a href="/future.html">Previous experiment</a> &middot; <a href="/#experiment-49">Research index</a> &middot; <a href="/papers/Theseus-Closing.pdf">Paper (PDF)</a></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const choices = Array.from(document.querySelectorAll('[data-policy]'));
+const labels = {retry:'Always retry',skip:'Always skip',receipt:'Check a receipt recorded with the effect'};
+const explanations = {
+  retry:'Retrying completes the missing write. It duplicates a write that already happened.',
+  skip:'Skipping avoids a duplicate. It loses the request if the worker stopped before the write.',
+  receipt:'Both histories finish at one. The receipt supplies the missing evidence. This assumes no late writer can act.'
+};
+function choose(policy) {
+  for(const item of choices) item.setAttribute('aria-pressed',String(item.dataset.policy===policy));
+  el('decision-title').textContent=labels[policy];
+  for(let old=0;old<=1;old++){
+    const retry=policy==='retry'||(policy==='receipt' && old===0);
+    const total=old+Number(retry);
+    el('action'+old).textContent=retry?'Retry':'Skip';
+    const cell=el('count'+old);
+    cell.textContent=['0, missing','1, correct','2, duplicate'][total];
+    cell.dataset.correct=String(total===1);
+  }
+  el('result').textContent=explanations[policy];
+}
+for(const item of choices) item.addEventListener('click',()=>choose(item.dataset.policy));
+el('choices').hidden=false;
+</script>
+</body>
+</html>

@@ -40,7 +40,9 @@ footer { font-size: .9em; }
 <h3 id="continuity"><a href="/papers/continuity.pdf">The Mathematics of Computational Continuity</a></h3>
 <p>Free Computation &middot; Research preprint &middot; 1 January 2027</p>
 <p>Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.</p>
-<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-48">Latest experiment</a></p>
+<p><a href="/papers/continuity.pdf">Read the paper (PDF, 53 pages)</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Reading guide and source</a> &middot; <a href="#experiment-49">Latest experiment</a></p>
+<h3><a href="/closing.html">What survives replacement?</a></h3>
+<p>Theseus closing report &middot; Experiment 49. Two histories can leave identical application reports and different device values. The expanded task needs 43 bits and a rule that prevents a second commit. QEMU and native software tests passed. Physical validation remains open. <a href="/papers/Theseus-Closing.pdf">Paper (PDF)</a> &middot; <a href="/closing.html#decision">Try a recovery decision</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/closing">Code and traces</a></p>
 <h3><a href="/future.html">How much must survive a replacement?</a></h3>
 <p>Experiment 48 &middot; When the receiver has no record of progress, a single yes-or-no test can require the same 42 bits as a full Theseus report. Tracking halt alone needs 7 bits. <a href="/future.html#delay">Move the handoff</a> &middot; <a href="/future.html#qemu">QEMU results</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/proof.md">Proof</a></p>
 <h3><a href="/quantum.html">Can a qubit improve one guess?</a></h3>
@@ -155,6 +157,8 @@ footer { font-size: .9em; }
 <dd>A separate communication game asks one question about three updated bits. We checked 55,296 cases in software. Exact service replacement remains a different problem. No live quantum job was run. <a href="https://github.com/freecomputation/theseus/blob/main/quantum/results47.txt">Results</a> &middot; <a href="/quantum.html#dephasing">Dephasing model</a></dd>
 <dt id="experiment-48"><a href="/future.html">Experiment 48. How much must survive a replacement?</a></dt>
 <dd>The proof counts distinguishable futures for each of six interfaces. Theseus and Linux matched uninterrupted replies across 3,600 alternating handoffs and 12 transfers where the source exited before the destination booted. <a href="/future.html#widths">Compare the widths</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/future">Code and traces</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/future/testing.md">Reproduce the tests</a></dd>
+<dt id="experiment-49"><a href="/closing.html">Experiment 49. What survives replacement?</a></dt>
+<dd>The closing study tested 624 publisher deaths, 101 races and 24 transfers between hosted jobs. A six-byte file carried 43 logical bits for the committed state. <a href="https://github.com/freecomputation/theseus/blob/main/closing/criterion.md">Proof</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/closing/testing.md">QEMU and native tests</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/closing/ledger.md">Earlier evidence</a></dd>
 <dt id="continuum"><a href="https://github.com/freecomputation/theseus/blob/main/continuum.md">Can discrete memory have a continuum of rates?</a></dt>
 <dd>Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.py">Finite checks</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt">Measurements</a></dd>
 </dl>
@@ -185,8 +189,9 @@ footer { font-size: .9em; }
 </section>
 <section id="papers" aria-labelledby="papers-title">
 <h2 id="papers-title">Papers</h2>
-<p>Four research preprints, a research note, a supplement and an engineering report from Free Computation.</p>
+<p>Research preprints, technical notes and engineering reports from Free Computation.</p>
 <ul>
+<li><a href="/papers/Theseus-Closing.pdf">What survives replacement?</a> (PDF, 4 pages) &middot; <a href="/closing.html">Theseus closing report</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/closing">Source and evidence</a></li>
 <li><a href="/papers/Theseus-Quantum-Relay.pdf">The blind relay</a> (PDF) &middot; <a href="/quantum.html">Experiment 47</a> &middot; <a href="https://github.com/freecomputation/theseus/tree/main/quantum">Source and checks</a></li>
 <li><a href="/papers/continuity.pdf">The Mathematics of Computational Continuity</a> (PDF) &middot; <a href="https://github.com/freecomputation/theseus/tree/main/paper">Source and reproduction guide</a></li>
 <li><a href="/papers/handoffs.pdf">How much does a fault-tolerant handoff cost?</a> (PDF) &middot; Supplement covering Experiments 32 through 35</li>
