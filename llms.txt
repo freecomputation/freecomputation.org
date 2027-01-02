@@ -10,7 +10,7 @@ How much must a machine remember to keep a computation running when its parts ch
 
 Two machines can finish with the same sum and disagree on every report after a handoff. Which differences must a successor remember? We follow that question from a client that has spent its last grant to a running kernel that must reconstruct the last request.
 
-[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-45)
+[Reading guide and source](https://github.com/freecomputation/theseus/tree/main/paper) · [Latest experiment](https://freecomputation.org/#experiment-46)
 
 ### How much does a fault-tolerant handoff cost?
 
@@ -74,6 +74,7 @@ One flipped message bit and a wrong starting assumption can occur at the same ha
 - [Experiment 43. Can a computation outlive its original journal?](https://freecomputation.org/journal.html) Theseus and Linux resumed on separate runners after the original guests, controller, witness and journal were gone. The experiment shows which evidence had to survive. [Proofs](https://github.com/freecomputation/theseus/blob/main/relay/journal.md) · [Trial record](https://github.com/freecomputation/theseus/blob/main/relay/results43.txt) · [Replay](https://github.com/freecomputation/theseus/actions/runs/53216426167)
 - [Experiment 44. Who will receive the message?](https://freecomputation.org/delegation.html#single) The compiler finds a minimum handoff before the next observer is selected. [Compiler and checker](https://github.com/freecomputation/theseus/tree/main/continuity)
 - [Experiment 45. Can the successor hand off again?](https://freecomputation.org/delegation.html) A receiver can answer every question it will ever face and still lack the information needed by its replacement. [Proofs](https://github.com/freecomputation/theseus/blob/main/continuity/theory.md) · [Trial record](https://github.com/freecomputation/theseus/blob/main/continuity/results.txt) · [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53219385523)
+- [Experiment 46. What does an unplanned handoff cost?](https://freecomputation.org/horizon.html) On a six-state machine, planning for three handoffs needs six messages at peak. Keeping the best two-handoff plan and adding one more needs eight. [Theorem](https://github.com/freecomputation/theseus/blob/main/continuity/horizon.md) · [Record](https://github.com/freecomputation/theseus/blob/main/continuity/results46.txt) · [QEMU replay](https://github.com/freecomputation/theseus/actions/runs/53221406808)
 - [Can discrete memory have a continuum of rates?](https://github.com/freecomputation/theseus/blob/main/continuum.md) Individual handoffs use whole bits. As word width grows, the fraction retained can approach any real number from zero to one when the known addend can grow. For a fixed nonnegative addend and consistent input prefixes, only the endpoints can occur as limits. [Finite checks](https://github.com/freecomputation/theseus/blob/main/exchange/rates.py) · [Measurements](https://github.com/freecomputation/theseus/blob/main/exchange/rates.txt)
 
 - [Guest replacement](https://github.com/freecomputation/theseus/blob/main/docs/swap.md)

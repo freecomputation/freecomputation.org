@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does an unplanned handoff cost? | Free Computation</title>
+<meta name="description" content="On a six-state machine, planning for three handoffs needs six messages at peak. Keeping the best two-handoff plan and adding one more needs eight.">
+<link rel="canonical" href="https://freecomputation.org/horizon.html">
+<style>
+body { background: white; color: black; font: 18px/1.45 "Times New Roman", Times, serif; max-width: 42em; margin: 1.5em auto 3em; padding: 0 1em; overflow-wrap: anywhere; }
+a { color: #0000bb; }
+a:visited { color: #551a8b; }
+h1, h2, h3 { line-height: 1.15; }
+h1 { font-size: 1.9em; margin-bottom: .35em; }
+h2 { font-size: 1.45em; margin: 1.15em 0 .45em; border-top: 1px solid #777; padding-top: .7em; }
+h3 { font-size: 1.17em; margin: 1.15em 0 .45em; }
+dt { font-weight: bold; }
+dd { margin: .12em 0 .9em; }
+li { margin: .4em 0; }
+ul { padding-left: 1.25em; }
+summary { cursor: pointer; text-decoration: underline; color: #0000bb; }
+:target { scroll-margin-top: 1em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+body { overflow-wrap: anywhere; }
+p { margin: .7em 0; }
+hr { border: 0; border-top: 1px solid #777; margin: 1.2em 0; }
+footer { font-size: .9em; }
+@media print { body { margin: 0; font-size: 11pt; } a { color: black; } }
+
+table {width:100%;border-collapse:collapse}
+td,th {text-align:left;padding:.35em .3em;border-bottom:1px solid #aaa;vertical-align:top}
+th[scope=row] {width:26%}
+fieldset {border:1px solid #888; min-width:0; margin:1em 0; padding:.65em;}
+select {display:block; max-width:100%; font:inherit; margin:.25em 0 .6em; padding:.15em;}
+code {font: .88em monospace; overflow-wrap:anywhere}
+details {margin-top:.8em}
+@media(max-width:480px){body{margin-top:1em;padding:0 .75em}table{font-size:.9em} fieldset{padding:.45em} td,th{padding:.3em .12em}}
+button {font:inherit;background:white;border:1px solid #222;padding:.35em .55em;margin:.15em .15em .15em 0;cursor:pointer}
+button:hover,button:focus-visible {background:#0000aa;color:white}
+#controls {display:flex;flex-wrap:wrap}
+#vector {font-size:1.4em;letter-spacing:.2em;color:#000080}
+#patterns {display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;max-width:22em}
+#patterns code {text-align:center;border:1px solid #777;padding:.35em}
+#patterns [aria-current=true] {background:#0000aa;color:white;font-weight:bold}
+#status {min-height:3em}
+</style>
+</head>
+<body>
+<header><a href="/#research">Free Computation</a> &middot; Experiment 46 &middot; 1 January 2027</header>
+<main>
+<h1>What does an unplanned handoff cost?</h1>
+<p>Imagine a machine with six possible states. If we plan for three replacements from the start, six distinct messages suffice at every handoff. If we keep an optimal plan for two replacements and add a third, the last sender needs <strong>eight</strong>.</p>
+<p>How can a machine with six states need eight messages? The sender may have lost track of which state is real. It has to prepare an answer for each possibility the next reader might see.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/continuity/horizon.md">Mathematical proofs</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/horizon-tests.md">Protocol and reproduction</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/results46.txt">Recorded results</a> &middot; <a href="https://github.com/freecomputation/theseus/actions/runs/53221406808">QEMU replay</a></p>
+<h2>One true bit, three possible answers</h2>
+<p>The state consists of an index, 0, 1 or 2, and a single bit. A reader learns the current index and must report the bit. A relay always answers zero and receives no index. The sender writes the message before knowing which kind of receiver will take over.</p>
+<p>Suppose the relay knows that whichever index is real, the bit is zero. Write this as <code>000</code>. Now give the command to flip the bit only if the index is 0. The answers a later reader might need are now <code>100</code>. The relay knows all three possibilities, but it still does not know which one occurred.</p>
+<h2>Try the extra handoff</h2>
+<p>The original plan has four final messages, representing <code>000</code>, <code>011</code>, <code>101</code> and <code>110</code>. Each digit gives the answer for one possible index. Try <strong>Flip at 0</strong>, then rotate. The controls apply the same three commands as the machine in the QEMU test.</p>
+<fieldset id="demo" hidden>
+<legend>What the relay knows</legend>
+<p>Answers at indices 0, 1 and 2 &nbsp; <code id="vector">000</code></p>
+<div id="controls">
+<button type="button" id="flip">Flip at 0</button>
+<button type="button" id="rotate">Rotate</button>
+<button type="button" id="swap">Swap 0 and 1</button>
+<button type="button" id="reset">Reset</button>
+</div>
+<p>First row &middot; original messages<br>Second row &middot; extra messages</p>
+<div id="patterns"><code>000</code><code>011</code><code>101</code><code>110</code><code>001</code><code>010</code><code>100</code><code>111</code></div>
+<p id="status" aria-live="polite"></p>
+</fieldset>
+<p>Rotate moves each index one place forward, wrapping 2 to 0. Swap exchanges indices 0 and 1. By moving any one index to 0, flipping there and moving it back, the relay can change any digit independently. All eight patterns are possible. No two can share a message because a reader at an index where they disagree would receive the same evidence and owe two different answers.</p>
+<p>Both the Theseus-to-Linux and Linux-to-Theseus tests found the same four missing patterns. The extended plan delivered all eight correctly. Six and eight distinct messages both fit in three bits. The next example shows when the difference also costs more bits.</p>
+<h2>What changes when we plan ahead?</h2>
+<p>For this family, write <em>d</em> for the number of indices. With one handoff the sender need only transmit the bit. With three or more planned handoffs the minimum peak alphabet has exactly <strong>2<em>d</em> messages</strong>, even when everyone knows the stage number. Two handoffs have a different minimum that depends on how many possible answers can fit together in a message.</p>
+<fieldset id="calculator" hidden>
+<legend>Compare the required capacity</legend>
+<label for="indices">Number of possible indices</label>
+<select id="indices"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select>
+<table>
+<thead><tr><th scope="col">Plan</th><th scope="col">Peak messages</th><th scope="col">Bits</th></tr></thead>
+<tbody>
+<tr><th scope="row">One handoff</th><td>2</td><td>1</td></tr>
+<tr><th scope="row">Two planned</th><td id="two"></td><td id="btwo"></td></tr>
+<tr><th scope="row">Three or more planned</th><td id="many"></td><td id="bmany"></td></tr>
+<tr><th scope="row">One bit first, then one more handoff</th><td id="late"></td><td id="blate"></td></tr>
+</tbody></table>
+<p id="summary" aria-live="polite"></p>
+</fieldset>
+<p>At four indices a planned two-handoff protocol needs five messages, or three bits. If the first message was already limited to a single bit, the next relay needs sixteen messages, or four bits. At 1,024 indices the same one-bit decision makes the next handoff require 1,024 bits. Sending the exact original state from the start would have cost eleven bits per handoff.</p>
+<p>That last comparison follows from the proof. The calculator uses exact results for 2 through 14 indices. Its last row allows a single additional handoff after the first one-bit message. The opening example instead adds a third handoff to a fixed two-stage plan.</p>
+<h2>What we measured</h2>
+<p>Across 7,800 cases, two QEMU guests completed 17,208 installations and 63,340 checked receiver commands. The tests used three through six indices. A separate search checked 18 small minima directly from the transition table. It did not assume the three-handoff theorem.</p>
+<p>The bounds measure message capacity for this family of deterministic machines. Each receiver knows its role and the public stage. The reader gets its index separately. The software tests use hexadecimal serial fields. Their physical size exceeds the theoretical payload in these examples.</p>
+<p><a href="https://github.com/freecomputation/theseus/blob/main/continuity/horizon.py">Generate a plan</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/test46.py">Independent search</a> &middot; <a href="https://github.com/freecomputation/theseus/blob/main/continuity/audit46.py">Offline audit</a></p>
+</main>
+<footer><a href="/delegation.html">Previous experiment</a> &middot; <a href="/#experiment-46">Research index</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const patterns=Array.from(el('patterns').children);
+let word='000';
+function act(op) {
+  const [a,b,c]=word;
+  if(op==='flip') word=(a==='0'?'1':'0')+b+c;
+  if(op==='rotate') word=c+a+b;
+  if(op==='swap') word=b+a+c;
+  if(op==='reset') word='000';
+  el('vector').textContent=word;
+  const index=patterns.findIndex(item=>item.textContent===word);
+  patterns.forEach((item,i)=>item.setAttribute('aria-current',String(index===i)));
+  el('status').textContent=word+(index<4?' fits the original four messages.':' requires an extra message. A reader at some index would receive the wrong bit if we used any of the original four.');
+}
+for(const id of ['rotate','swap','flip','reset'])el(id).addEventListener('click',()=>act(id));
+function showCosts(){
+  const d=Number(el('indices').value);
+  const planned=[4,4,5,6,6,7,8,9,10,11,12,13,14][d-2];
+  for(const [id,n] of [['two',planned],['many',2*d],['late',2**d]]){
+    el(id).textContent=String(n);
+    el('b'+id).textContent=String(Math.ceil(Math.log2(n)));
+  }
+  const delta=d-Math.ceil(Math.log2(planned));
+  el('summary').textContent=delta===0?'Both two-handoff strategies need the same peak width.':'Keeping the first handoff at one bit adds '+delta+(delta===1?' bit':' bits')+' to the required peak width for two handoffs.';
+}
+el('indices').addEventListener('change',showCosts);
+act('reset');showCosts();
+el('demo').hidden=false;el('calculator').hidden=false;
+</script>
+</body></html>
